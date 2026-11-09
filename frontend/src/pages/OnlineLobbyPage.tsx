@@ -69,8 +69,8 @@ export function OnlineLobbyPage() {
     }
   }
 
-  if (gameId === 'imposter') {
-    return <Navigate to="/games/imposter" replace />;
+  if (gameId === 'imposter' || gameId === 'werewolf') {
+    return <Navigate to={`/games/${gameId}`} replace />;
   }
 
   return (

@@ -112,6 +112,23 @@ export function GameArt({ gameId }: { gameId: GameInfo['id'] }) {
     );
   }
 
+  if (gameId === 'werewolf') {
+    return (
+      <svg viewBox="0 0 320 180" className="h-full w-full" aria-hidden="true">
+        <rect width="320" height="180" className="fill-[#1a1024] dark:fill-[#0a0612]" />
+        <circle cx="210" cy="52" r="28" className="fill-[#f5e6b8] opacity-90" />
+        <circle cx="228" cy="44" r="22" className="fill-[#1a1024] dark:fill-[#0a0612]" />
+        <path
+          d="M95 145 C110 105 130 95 160 88 C190 95 210 105 225 145 C205 132 185 128 160 128 C135 128 115 132 95 145 Z"
+          className="fill-[#05030a]"
+        />
+        <path d="M148 98 L142 78 L158 92 Z" className="fill-[#05030a]" />
+        <path d="M172 98 L178 78 L162 92 Z" className="fill-[#05030a]" />
+        <ellipse cx="160" cy="155" rx="48" ry="10" className="fill-[#c4a574] opacity-20" />
+      </svg>
+    );
+  }
+
   return (
     <svg viewBox="0 0 320 180" className="h-full w-full" aria-hidden="true">
       <rect width="320" height="180" className="fill-[#ece7f8] dark:fill-indigo-950" />

@@ -27,6 +27,7 @@ export const vi = {
     playCoTuong: 'Chơi cờ tướng',
     playCoGanh: 'Chơi cờ gánh',
     playImposter: 'Chơi kẻ giả mạo',
+    playWerewolf: 'Chơi Ma Sói',
     playFriends: 'Chơi với bạn bè',
     playNow: 'Chơi ngay',
     gamesHeading: 'Trò chơi',

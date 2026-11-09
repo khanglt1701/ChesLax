@@ -5,6 +5,7 @@ import { ChessPage } from '@/games/chess/ChessPage';
 import { OAnQuanPage } from '@/games/o-an-quan/OAnQuanPage';
 import { CoTuongPage } from '@/games/co-tuong/CoTuongPage';
 import { ImposterPage } from '@/games/imposter/ImposterPage';
+import { WerewolfPage } from '@/games/werewolf/WerewolfPage';
 import { CoGanhPage } from '@/games/co-ganh/CoGanhPage';
 import { GamesPage } from '@/pages/GamesPage';
 import { GuidePage } from '@/pages/GuidePage';
@@ -40,6 +41,7 @@ export function AppRouter() {
           <Route path="/games/co-tuong" element={<CoTuongPage />} />
           <Route path="/games/co-ganh" element={<CoGanhPage />} />
           <Route path="/games/imposter" element={<ImposterPage />} />
+          <Route path="/games/werewolf" element={<WerewolfPage />} />
           <Route path="/huong-dan" element={<GuidePage />} />
           <Route path="/thong-ke" element={<StatsPage />} />
           <Route path="/profile" element={<ProfilePage />} />

@@ -76,6 +76,12 @@ export function HomePage() {
               {t('home.playImposter')}
             </Link>
             <Link
+              to="/games/werewolf"
+              className="inline-flex rounded-xl bg-white px-5 py-2.5 text-sm font-medium ring-1 ring-stone-300 hover:bg-stone-50 dark:bg-stone-800 dark:ring-stone-600"
+            >
+              {t('home.playWerewolf')}
+            </Link>
+            <Link
               to="/online"
               className="inline-flex rounded-xl bg-white px-5 py-2.5 text-sm font-medium ring-1 ring-stone-300 hover:bg-stone-50 dark:bg-stone-800 dark:ring-stone-600"
             >
@@ -96,7 +102,7 @@ export function HomePage() {
         </div>
         <div className="rounded-[2rem] bg-gradient-to-br from-teal-700 to-teal-900 p-6 text-paper shadow-lg">
           <p className="font-display text-2xl">Cheslax</p>
-          <p className="mt-2 text-sm text-teal-100">Cờ vua · Cờ tướng · Cờ Gánh · Caro · Ô ăn quan · Kẻ giả mạo</p>
+          <p className="mt-2 text-sm text-teal-100">Cờ vua · Cờ tướng · Cờ Gánh · Caro · Ô ăn quan · Kẻ giả mạo · Ma Sói</p>
           <dl className="mt-6 grid grid-cols-2 gap-3 text-sm">
             <div className="rounded-2xl bg-white/10 p-4">
               <dt className="text-teal-100">Ván đã chơi</dt>

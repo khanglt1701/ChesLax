@@ -1,6 +1,6 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
-import { getGameById } from '@/games/catalog';
+import { getGameById, isOfflineOnlyGame } from '@/games/catalog';
 import { useMyRatings } from '@/hooks/useMyRatings';
 import { t } from '@/i18n/t';
 import { formatRating } from '@/ranking/rankService';
@@ -15,8 +15,8 @@ export function ModeSelectPage() {
   const { ratings } = useMyRatings();
   const signedIn = auth.status === 'authenticated' && auth.user && !auth.user.isGuest;
   const liveGame = isOnlineGameId(gameId) ? gameId : 'chess';
-  if (gameId === 'imposter') {
-    return <Navigate to="/games/imposter" replace />;
+  if (isOfflineOnlyGame(gameId) && game?.path) {
+    return <Navigate to={game.path} replace />;
   }
   const elo = ratings[liveGame]?.rating ?? 1000;
 

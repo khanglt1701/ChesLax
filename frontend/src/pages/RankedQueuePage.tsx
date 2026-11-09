@@ -107,7 +107,7 @@ export function RankedQueuePage() {
     }
   }
 
-  if (gameId === 'imposter') return <Navigate to="/games/imposter" replace />;
+  if (gameId === 'imposter' || gameId === 'werewolf') return <Navigate to={`/games/${gameId}`} replace />;
   if (!game) return null;
 
   return (
