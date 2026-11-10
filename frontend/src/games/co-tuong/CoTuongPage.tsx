@@ -317,6 +317,23 @@ export function CoTuongPage() {
         title={resultLabel(state)}
         message={versusAi ? `Đối thủ ${persona.name} · mức ${coTuongLevelLabel(settings.level)}` : 'Ván hai người trên cùng thiết bị.'}
         change={ratingChange}
+        winnerLabel={
+          statusOf(state) === 'draw-threefold'
+            ? null
+            : state.turn === 'r'
+              ? 'Đen'
+              : 'Đỏ'
+        }
+        isDraw={statusOf(state) === 'draw-threefold'}
+        viewerResult={
+          versusAi
+            ? statusOf(state) === 'draw-threefold'
+              ? 'draw'
+              : (state.turn === 'r' ? 'b' : 'r') === playerSide
+                ? 'win'
+                : 'loss'
+            : null
+        }
         unratedNote={versusAi ? undefined : 'Ván hai người trên cùng thiết bị không tính điểm xếp hạng.'}
         onPlayAgain={() => resetGame()}
         onClose={() => setResultOpen(false)}

@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
+import { SITE_THUMBNAILS } from '@/components/games/GameArt';
 import { PlayerProfileCard } from '@/components/ranking/PlayerProfileCard';
 import { GameCard } from '@/components/ui/GameCard';
 import { useCatalogGames } from '@/hooks/useCatalogGames';
@@ -31,8 +32,8 @@ export function HomePage() {
 
   return (
     <div className="space-y-16">
-      <section className="grid items-center gap-10 lg:grid-cols-[1.2fr_0.8fr]">
-        <div>
+      <section className="grid items-center gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="glass-soft rounded-[2rem] p-6 sm:p-7">
           <p className="text-sm font-semibold uppercase tracking-[0.22em] text-brand">{t('brand.tagline')}</p>
           <h1 className="mt-3 font-display text-4xl leading-tight text-ink sm:text-5xl dark:text-paper">
             {t('home.heroTitle')}
@@ -47,43 +48,43 @@ export function HomePage() {
             </Link>
             <Link
               to="/games/o-an-quan"
-              className="inline-flex rounded-xl bg-white px-5 py-2.5 text-sm font-medium ring-1 ring-stone-300 hover:bg-stone-50 dark:bg-stone-800 dark:ring-stone-600"
+              className="inline-flex rounded-xl bg-white/55 px-5 py-2.5 text-sm font-medium ring-1 ring-white/60 backdrop-blur-sm hover:bg-white/75 dark:bg-white/10 dark:ring-white/15"
             >
               {t('home.playOAnQuan')}
             </Link>
             <Link
               to="/games/caro"
-              className="inline-flex rounded-xl bg-white px-5 py-2.5 text-sm font-medium ring-1 ring-stone-300 hover:bg-stone-50 dark:bg-stone-800 dark:ring-stone-600"
+              className="inline-flex rounded-xl bg-white/55 px-5 py-2.5 text-sm font-medium ring-1 ring-white/60 backdrop-blur-sm hover:bg-white/75 dark:bg-white/10 dark:ring-white/15"
             >
               {t('home.playCaro')}
             </Link>
             <Link
               to="/games/co-tuong"
-              className="inline-flex rounded-xl bg-white px-5 py-2.5 text-sm font-medium ring-1 ring-stone-300 hover:bg-stone-50 dark:bg-stone-800 dark:ring-stone-600"
+              className="inline-flex rounded-xl bg-white/55 px-5 py-2.5 text-sm font-medium ring-1 ring-white/60 backdrop-blur-sm hover:bg-white/75 dark:bg-white/10 dark:ring-white/15"
             >
               {t('home.playCoTuong')}
             </Link>
             <Link
               to="/games/co-ganh"
-              className="inline-flex rounded-xl bg-white px-5 py-2.5 text-sm font-medium ring-1 ring-stone-300 hover:bg-stone-50 dark:bg-stone-800 dark:ring-stone-600"
+              className="inline-flex rounded-xl bg-white/55 px-5 py-2.5 text-sm font-medium ring-1 ring-white/60 backdrop-blur-sm hover:bg-white/75 dark:bg-white/10 dark:ring-white/15"
             >
               {t('home.playCoGanh')}
             </Link>
             <Link
               to="/games/imposter"
-              className="inline-flex rounded-xl bg-white px-5 py-2.5 text-sm font-medium ring-1 ring-stone-300 hover:bg-stone-50 dark:bg-stone-800 dark:ring-stone-600"
+              className="inline-flex rounded-xl bg-white/55 px-5 py-2.5 text-sm font-medium ring-1 ring-white/60 backdrop-blur-sm hover:bg-white/75 dark:bg-white/10 dark:ring-white/15"
             >
               {t('home.playImposter')}
             </Link>
             <Link
               to="/games/werewolf"
-              className="inline-flex rounded-xl bg-white px-5 py-2.5 text-sm font-medium ring-1 ring-stone-300 hover:bg-stone-50 dark:bg-stone-800 dark:ring-stone-600"
+              className="inline-flex rounded-xl bg-white/55 px-5 py-2.5 text-sm font-medium ring-1 ring-white/60 backdrop-blur-sm hover:bg-white/75 dark:bg-white/10 dark:ring-white/15"
             >
               {t('home.playWerewolf')}
             </Link>
             <Link
               to="/online"
-              className="inline-flex rounded-xl bg-white px-5 py-2.5 text-sm font-medium ring-1 ring-stone-300 hover:bg-stone-50 dark:bg-stone-800 dark:ring-stone-600"
+              className="inline-flex rounded-xl bg-white/55 px-5 py-2.5 text-sm font-medium ring-1 ring-white/60 backdrop-blur-sm hover:bg-white/75 dark:bg-white/10 dark:ring-white/15"
             >
               {t('home.playFriends')}
             </Link>
@@ -100,19 +101,27 @@ export function HomePage() {
           ) : null}
           <p className="mt-3 text-xs text-stone-400">{health.data?.ok ? t('home.apiUp') : t('home.apiDown')}</p>
         </div>
-        <div className="rounded-[2rem] bg-gradient-to-br from-teal-700 to-teal-900 p-6 text-paper shadow-lg">
-          <p className="font-display text-2xl">Cheslax</p>
-          <p className="mt-2 text-sm text-teal-100">Cờ vua · Cờ tướng · Cờ Gánh · Caro · Ô ăn quan · Kẻ giả mạo · Ma Sói</p>
-          <dl className="mt-6 grid grid-cols-2 gap-3 text-sm">
-            <div className="rounded-2xl bg-white/10 p-4">
-              <dt className="text-teal-100">Ván đã chơi</dt>
-              <dd className="mt-1 font-display text-3xl">{totalPlayed}</dd>
-            </div>
-            <div className="rounded-2xl bg-white/10 p-4">
-              <dt className="text-teal-100">Trò chơi mở</dt>
-              <dd className="mt-1 font-display text-3xl">{featured.length}</dd>
-            </div>
-          </dl>
+        <div className="glass-card relative overflow-hidden rounded-[2rem]">
+          <img
+            src={SITE_THUMBNAILS.banner}
+            alt="Cheslax board games"
+            className="aspect-[16/10] w-full object-cover"
+            decoding="async"
+          />
+          <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-5 text-paper">
+            <p className="font-display text-2xl">Cheslax</p>
+            <p className="mt-1 text-sm text-white/85">Cờ vua · Cờ tướng · Cờ Gánh · Caro · Ô ăn quan · Kẻ giả mạo · Ma Sói</p>
+            <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+              <div className="rounded-2xl bg-white/15 p-3 backdrop-blur-md ring-1 ring-white/20">
+                <dt className="text-white/75">Ván đã chơi</dt>
+                <dd className="mt-1 font-display text-2xl">{totalPlayed}</dd>
+              </div>
+              <div className="rounded-2xl bg-white/15 p-3 backdrop-blur-md ring-1 ring-white/20">
+                <dt className="text-white/75">Trò chơi mở</dt>
+                <dd className="mt-1 font-display text-2xl">{featured.length}</dd>
+              </div>
+            </dl>
+          </div>
         </div>
       </section>
 
@@ -136,7 +145,7 @@ export function HomePage() {
       </section>
 
       <section className="grid gap-5 lg:grid-cols-2">
-        <div className="rounded-3xl bg-white p-6 ring-1 ring-stone-200 dark:bg-stone-900 dark:ring-stone-700">
+        <div className="glass-panel rounded-3xl p-6">
           <h2 className="font-display text-2xl">Thống kê nhanh</h2>
           {totalPlayed === 0 ? (
             <p className="mt-3 text-sm text-stone-500">Chưa có dữ liệu. Hãy chơi một ván để bắt đầu ghi nhận.</p>
@@ -165,7 +174,7 @@ export function HomePage() {
             </dl>
           )}
         </div>
-        <div className="rounded-3xl bg-white p-6 ring-1 ring-stone-200 dark:bg-stone-900 dark:ring-stone-700">
+        <div className="glass-panel rounded-3xl p-6">
           <h2 className="font-display text-2xl">Trò chơi gần đây</h2>
           {recent.length === 0 ? (
             <p className="mt-3 text-sm text-stone-500">Các ván vừa kết thúc sẽ xuất hiện tại đây.</p>

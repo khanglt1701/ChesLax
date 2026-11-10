@@ -16,6 +16,7 @@ import {
   createCasualRoom,
   enqueueRanked,
   ensureGuestSession,
+  getActiveRoom,
   getRankedStatus,
   joinRoom,
   leaveRoom,
@@ -30,6 +31,7 @@ import {
   type QueueStatusDto,
   type RoomDto,
 } from '@/services/playService';
+import { ApiError } from '@/services/apiClient';
 import type { OnlineGameId } from './protocol';
 
 export type ConnectionStatus = 'idle' | 'connecting' | 'connected' | 'disconnected';
@@ -111,6 +113,8 @@ class OnlineGameService {
       await this.joinHubRoom(dto.code);
       return { ok: true, room: this.room ?? undefined };
     } catch (error) {
+      const resumed = await this.resumeActiveRoom(error);
+      if (resumed) return resumed;
       const ack = toAck(error, 'Không tạo được phòng.');
       this.lastError = ack.error ?? null;
       this.notify();
@@ -127,10 +131,29 @@ class OnlineGameService {
       await this.joinHubRoom(dto.code);
       return { ok: true, room: this.room ?? undefined };
     } catch (error) {
+      const resumed = await this.resumeActiveRoom(error);
+      if (resumed) return resumed;
       const ack = toAck(error, 'Không vào được phòng.');
       this.lastError = ack.error ?? null;
       this.notify();
       return ack;
+    }
+  }
+
+  async resumeActiveRoom(error?: unknown): Promise<Ack | null> {
+    if (error && !(error instanceof ApiError && error.code === 'ALREADY_IN_MATCH')) {
+      return null;
+    }
+    try {
+      const dto = await getActiveRoom();
+      if (!dto) return null;
+      this.applyRoom(dto);
+      await this.joinHubRoom(dto.code);
+      this.lastError = null;
+      this.notify();
+      return { ok: true, room: this.room ?? undefined };
+    } catch {
+      return null;
     }
   }
 
@@ -244,6 +267,21 @@ class OnlineGameService {
     this.room = null;
     this.pendingCode = null;
     this.notify();
+  }
+
+  /** Best-effort leave for tab close / unload so playing seats forfeit instead of staying busy. */
+  leaveOnUnload(): void {
+    const code = this.room?.code;
+    if (!code) return;
+    const path = `/api/rooms/${encodeURIComponent(code)}/leave`;
+    const url = `${resolveApiBaseUrl()}${path}`;
+    try {
+      void fetch(url, { method: 'POST', credentials: 'include', keepalive: true });
+    } catch {
+      // unload paths cannot await; grace disconnect remains the fallback
+    }
+    this.room = null;
+    this.pendingCode = null;
   }
 
   async enqueueRanked(gameId: OnlineGameId): Promise<QueueStatusDto> {

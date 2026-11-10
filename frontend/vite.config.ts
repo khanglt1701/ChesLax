@@ -17,6 +17,10 @@ export default defineConfig({
   },
   server: {
     host: true,
+    watch: {
+      // Avoid EBUSY crashes on Windows when AV/Explorer locks static assets.
+      ignored: ['**/public/assets/**', '**/public/favicon-assets/**'],
+    },
     proxy: {
       '/api': apiProxy,
       '/hubs': apiProxy,

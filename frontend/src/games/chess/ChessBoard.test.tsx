@@ -47,4 +47,25 @@ describe('ChessBoard presentation', () => {
     e2?.click();
     expect(onSquareClick).toHaveBeenCalledWith('e2');
   });
+
+  it('keeps a1 dark so the queen starts on her own color', () => {
+    const snapshot = getSnapshotFromFen(startingFen());
+    render(
+      <ChessBoard
+        board={snapshot.board}
+        selected={null}
+        legalTargets={[]}
+        lastMove={null}
+        checkedKing={null}
+        onSquareClick={vi.fn()}
+      />,
+    );
+
+    const a1 = screen.getByLabelText('Ô a1, trắng r');
+    const d1 = screen.getByLabelText('Ô d1, trắng q');
+    const e1 = screen.getByLabelText('Ô e1, trắng k');
+    expect(a1.className).toContain('sq-dark');
+    expect(d1.className).toContain('sq-light');
+    expect(e1.className).toContain('sq-dark');
+  });
 });

@@ -86,6 +86,13 @@ export function getRoom(code: string): Promise<RoomDto> {
   return apiClient.get<RoomDto>(`/api/rooms/${encodeURIComponent(code)}`);
 }
 
+export function getActiveRoom(): Promise<RoomDto | null> {
+  return apiClient.get<RoomDto>('/api/rooms/active').catch((error) => {
+    if (error instanceof ApiError && error.status === 404) return null;
+    throw error;
+  });
+}
+
 export function leaveRoom(code: string): Promise<void> {
   return apiClient.post<void>(`/api/rooms/${encodeURIComponent(code)}/leave`);
 }

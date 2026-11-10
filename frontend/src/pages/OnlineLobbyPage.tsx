@@ -98,7 +98,7 @@ export function OnlineLobbyPage() {
         </p>
       ) : null}
 
-      <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200 dark:bg-stone-900 dark:ring-stone-700">
+      <section className="glass-panel rounded-3xl p-5">
         <h2 className="font-display text-2xl">Tạo phòng</h2>
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {liveGames.includes('chess') ? (
@@ -212,7 +212,7 @@ export function OnlineLobbyPage() {
         </Button>
       </section>
 
-      <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200 dark:bg-stone-900 dark:ring-stone-700">
+      <section className="glass-panel rounded-3xl p-5">
         <h2 className="font-display text-2xl">Tham gia phòng</h2>
         <label className="mt-4 block">
           <span className="text-sm font-medium">Mã phòng</span>

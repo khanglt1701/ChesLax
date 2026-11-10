@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { PieceSymbol, Square } from 'chess.js';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { useBlocker, useNavigate, useParams } from 'react-router-dom';
 import { ConnectionStatus } from '@/components/online/ConnectionStatus';
 import { PlayerAvatar } from '@/components/ranking/PlayerAvatar';
 import { RankBadge } from '@/components/ranking/RankBadge';
@@ -64,6 +64,9 @@ export function OnlineRoomPage() {
   const [busy, setBusy] = useState(false);
   const ingested = useRef<string | null>(null);
   const animatedVersion = useRef(-1);
+  const allowLeaveRef = useRef(false);
+  const playing = room?.status === 'playing';
+  const inActiveRoom = room?.status === 'playing' || room?.status === 'waiting';
 
   useEffect(() => {
     onlineGameService.rememberCode(code.toUpperCase());
@@ -81,6 +84,38 @@ export function OnlineRoomPage() {
       }
     }
   }, [ingestServerChange, room]);
+
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => {
+    if (!playing || allowLeaveRef.current) return false;
+    return currentLocation.pathname !== nextLocation.pathname;
+  });
+
+  useEffect(() => {
+    if (blocker.state === 'blocked') {
+      setConfirmLeave(true);
+    }
+  }, [blocker.state]);
+
+  useEffect(() => {
+    if (!inActiveRoom) return;
+
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (!playing) return;
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    const onPageHide = (event: PageTransitionEvent) => {
+      if (event.persisted || allowLeaveRef.current) return;
+      onlineGameService.leaveOnUnload();
+    };
+
+    window.addEventListener('beforeunload', onBeforeUnload);
+    window.addEventListener('pagehide', onPageHide);
+    return () => {
+      window.removeEventListener('beforeunload', onBeforeUnload);
+      window.removeEventListener('pagehide', onPageHide);
+    };
+  }, [inActiveRoom, playing]);
 
   useEffect(() => {
     const folk = room?.oAnQuan;
@@ -162,10 +197,35 @@ export function OnlineRoomPage() {
   const showResult = currentRoom.status === 'ended' && !youReady;
   const awaitingRematch = currentRoom.status === 'ended' && opponentPresent && youReady;
   const opponentLeftAfterGame = currentRoom.status === 'ended' && !opponentPresent;
+  const winnerSide = currentRoom.result?.winnerSide ?? null;
+  const onlineIsDraw = winnerSide === 'draw';
+  const winnerSeat =
+    winnerSide && winnerSide !== 'draw'
+      ? currentRoom.seats.find((seat) => seat.side === winnerSide)
+      : undefined;
+  const onlineWinnerLabel = onlineIsDraw
+    ? null
+    : winnerSeat
+      ? seatDisplayName(winnerSeat, currentRoom, 'Người chiến thắng')
+      : null;
+  const onlineViewerResult =
+    currentRoom.result?.yourChange?.result ??
+    (onlineIsDraw
+      ? 'draw'
+      : winnerSide && currentRoom.you?.side === winnerSide
+        ? 'win'
+        : winnerSide
+          ? 'loss'
+          : null);
 
   async function leaveRoom() {
+    allowLeaveRef.current = true;
     setConfirmLeave(false);
     await onlineGameService.leave();
+    if (blocker.state === 'blocked') {
+      blocker.proceed();
+      return;
+    }
     navigate(currentRoom.mode === 'ranked' ? `/games/${currentRoom.game}` : lobbyPath(currentRoom));
   }
 
@@ -177,8 +237,16 @@ export function OnlineRoomPage() {
     void leaveRoom();
   }
 
+  function cancelLeave() {
+    setConfirmLeave(false);
+    if (blocker.state === 'blocked') {
+      blocker.reset();
+    }
+  }
+
   function rematch() {
     if (currentRoom.opponentType === 'ai' || currentRoom.seats.length < 2) {
+      allowLeaveRef.current = true;
       void onlineGameService.leave();
       navigate(currentRoom.mode === 'ranked' ? `/games/${currentRoom.game}/ranked` : lobbyPath(currentRoom));
       return;
@@ -190,9 +258,13 @@ export function OnlineRoomPage() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <Link to={lobbyPath(room)} className="text-sm font-medium text-brand hover:underline">
+          <button
+            type="button"
+            onClick={requestLeave}
+            className="text-sm font-medium text-brand hover:underline"
+          >
             ← Sảnh online
-          </Link>
+          </button>
           <h1 className="mt-1 font-display text-3xl">{onlineTitle(room.game)}</h1>
           <p className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-brand">
             {room.mode === 'ranked' ? t('play.rankedBadge') : t('play.casualBadge')}
@@ -381,11 +453,11 @@ export function OnlineRoomPage() {
       <ConfirmDialog
         open={confirmLeave}
         title="Rời phòng?"
-        message="Ván đang diễn ra. Nếu rời phòng bây giờ bạn sẽ bị xử thua ngay."
+        message="Ván đang diễn ra. Nếu rời phòng bây giờ bạn sẽ bị xử thua ngay và đối thủ được xử thắng."
         confirmLabel="Rời phòng"
         cancelLabel="Ở lại"
         onConfirm={() => void leaveRoom()}
-        onCancel={() => setConfirmLeave(false)}
+        onCancel={cancelLeave}
       />
 
       <RatingChangeModal
@@ -399,6 +471,9 @@ export function OnlineRoomPage() {
               : 'Ván Casual không tính Elo.'
         }
         change={room.result?.yourChange ?? null}
+        winnerLabel={onlineWinnerLabel}
+        isDraw={onlineIsDraw}
+        viewerResult={onlineViewerResult}
         authoritative={Boolean(room.result?.rated)}
         opponentType={room.result?.opponentType ?? room.opponentType}
         aiDifficultyLabel={room.result?.aiDifficultyLabel ?? room.aiDifficultyLabel}

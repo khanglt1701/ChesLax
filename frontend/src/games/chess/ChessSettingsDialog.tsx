@@ -59,7 +59,7 @@ export function ChessSettingsDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="chess-settings-title"
-        className="cheslax-dialog max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl bg-paper p-6 shadow-2xl dark:bg-[#2a241e]"
+        className="glass-dialog max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-3xl p-6"
       >
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">Cờ vua</p>
         <h2 id="chess-settings-title" className="mt-1 font-display text-3xl">

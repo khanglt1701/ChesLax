@@ -5,7 +5,7 @@ interface MoveHistoryProps {
 
 export function MoveHistory({ title = 'Lịch sử nước đi', moves }: MoveHistoryProps) {
   return (
-    <section className="rounded-2xl bg-white/80 p-4 ring-1 ring-stone-200 dark:bg-stone-900/70 dark:ring-stone-700">
+    <section className="glass-panel rounded-2xl p-4">
       <h3 className="text-sm font-semibold text-ink dark:text-paper">{title}</h3>
       {moves.length === 0 ? (
         <p className="mt-3 text-sm text-stone-500">Chưa có nước đi nào.</p>

@@ -5,11 +5,19 @@ import { formatRating } from '@/ranking/rankService';
 import type { RatingChange } from '@/ranking/ratingTypes';
 import { cn } from '@/utils/cn';
 
+export type MatchViewerResult = 'win' | 'loss' | 'draw';
+
 interface RatingChangeModalProps {
   open: boolean;
   title: string;
   message: string;
   change: RatingChange | null;
+  /** Who won the match (display name). Null/undefined when drawn or unknown. */
+  winnerLabel?: string | null;
+  /** Explicit draw flag; falls back to change.result === 'draw'. */
+  isDraw?: boolean;
+  /** Result from the current viewer's perspective when known. */
+  viewerResult?: MatchViewerResult | null;
   unratedNote?: string;
   contained?: boolean;
   authoritative?: boolean;
@@ -26,6 +34,9 @@ export function RatingChangeModal({
   title,
   message,
   change,
+  winnerLabel = null,
+  isDraw,
+  viewerResult = null,
   unratedNote,
   contained = false,
   authoritative = false,
@@ -35,13 +46,37 @@ export function RatingChangeModal({
   closeLabel = 'Đóng',
 }: RatingChangeModalProps) {
   if (!open) return null;
+
+  const resolvedViewer = viewerResult ?? change?.result ?? null;
+  const drawn = isDraw ?? resolvedViewer === 'draw';
+  const hasWinner = !drawn && Boolean(winnerLabel || resolvedViewer === 'win' || resolvedViewer === 'loss' || /thắng/i.test(title));
+  const celebrate = hasWinner && !drawn;
   const deltaLabel = change ? (change.delta > 0 ? `+${change.delta}` : String(change.delta)) : null;
-  const resultLabel = change?.result === 'win' ? 'Thắng' : change?.result === 'loss' ? 'Thua' : change ? 'Hòa' : null;
+  const resultLabel =
+    resolvedViewer === 'win' ? 'Thắng' : resolvedViewer === 'loss' ? 'Thua' : resolvedViewer === 'draw' || drawn ? 'Hòa' : null;
+
+  const headline = drawn
+    ? 'Hòa!'
+    : resolvedViewer === 'win'
+      ? 'Chúc mừng bạn chiến thắng!'
+      : winnerLabel
+        ? `Chúc mừng ${winnerLabel}!`
+        : celebrate
+          ? 'Chúc mừng người chiến thắng!'
+          : title;
+
+  const subline = drawn
+    ? title
+    : resolvedViewer === 'win'
+      ? title
+      : winnerLabel
+        ? `${winnerLabel} đã giành chiến thắng.`
+        : title;
 
   return (
     <div
       className={cn(
-        'inset-0 z-50 flex items-center justify-center bg-black/40 p-4',
+        'inset-0 z-50 flex items-center justify-center bg-black/45 p-4',
         contained ? 'absolute' : 'fixed',
       )}
     >
@@ -50,19 +85,47 @@ export function RatingChangeModal({
         aria-modal="true"
         aria-labelledby="rating-result-title"
         className={cn(
-          'cheslax-dialog w-full max-w-md rounded-2xl bg-paper p-6 text-center shadow-xl dark:bg-[#2a241e]',
+          'glass-dialog relative w-full max-w-md overflow-hidden rounded-2xl p-6 text-center',
+          celebrate && 'result-celebrate',
           change?.reachedMaxRank && 'rank-max-glow',
         )}
       >
-        <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand">Kết quả</p>
-        <h2 id="rating-result-title" className="mt-2 font-display text-3xl text-ink dark:text-paper">
-          {title}
+        {celebrate ? <div className="result-celebrate-burst" aria-hidden="true" /> : null}
+
+        <p
+          className={cn(
+            'text-xs font-semibold uppercase tracking-[0.2em]',
+            drawn ? 'text-stone-500' : celebrate ? 'text-amber-700 dark:text-amber-300' : 'text-brand',
+          )}
+        >
+          {drawn ? 'Kết quả' : 'Chúc mừng'}
+        </p>
+
+        <div
+          className={cn(
+            'mx-auto mt-4 flex h-16 w-16 items-center justify-center rounded-full text-3xl',
+            drawn
+              ? 'bg-stone-200/80 dark:bg-stone-700/80'
+              : celebrate
+                ? 'bg-amber-100 text-amber-700 dark:bg-amber-950/70 dark:text-amber-200'
+                : 'bg-brand/10 text-brand',
+          )}
+          aria-hidden="true"
+        >
+          {drawn ? '=' : '🏆'}
+        </div>
+
+        <h2 id="rating-result-title" className="mt-4 font-display text-3xl text-ink dark:text-paper">
+          {headline}
         </h2>
+        <p className="mt-2 text-sm font-medium text-stone-600 dark:text-stone-300">{subline}</p>
+
         {resultLabel && change ? (
-          <p className="mt-2 text-sm font-medium text-stone-500">
+          <p className="mt-2 text-sm text-stone-500">
             {resultLabel} trước {change.opponentName}
           </p>
         ) : null}
+
         <p className="mt-3 text-sm leading-6 text-stone-600 dark:text-stone-300">{message}</p>
 
         {change ? (
@@ -120,7 +183,7 @@ export function RatingChangeModal({
             )}
           </div>
         ) : unratedNote ? (
-          <p className="mt-4 rounded-xl bg-stone-100 px-3 py-2 text-sm text-stone-600 dark:bg-stone-800 dark:text-stone-300">
+          <p className="mt-4 rounded-xl bg-stone-100/80 px-3 py-2 text-sm text-stone-600 dark:bg-stone-800/80 dark:text-stone-300">
             {unratedNote}
           </p>
         ) : null}

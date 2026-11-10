@@ -55,7 +55,7 @@ export function RegisterPage() {
         <h1 className="font-display text-4xl">{t('auth.registerTitle')}</h1>
         <p className="mt-2 text-sm leading-6 text-stone-500">{t('auth.registerSubtitle')}</p>
       </div>
-      <form onSubmit={onSubmit} className="space-y-4 rounded-3xl bg-white p-6 ring-1 ring-stone-200 dark:bg-stone-900 dark:ring-stone-700">
+      <form onSubmit={onSubmit} className="glass-panel space-y-4 rounded-3xl p-6">
         {error ? (
           <p className="rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-800 dark:bg-rose-950/40 dark:text-rose-100" role="alert">
             {error}

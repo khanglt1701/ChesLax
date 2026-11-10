@@ -163,6 +163,8 @@ public interface IPlayService
     Task<RoomPublicDto> CreateCasualRoomAsync(string userId, CreateCasualRoomRequest request, CancellationToken cancellationToken);
     Task<RoomPublicDto> JoinRoomAsync(string userId, string code, CancellationToken cancellationToken);
     Task<RoomPublicDto> GetRoomAsync(string userId, string code, CancellationToken cancellationToken);
+    Task<RoomPublicDto?> GetActiveRoomAsync(string userId, CancellationToken cancellationToken);
+    Task ReleaseIdleBusyAsync(string userId, CancellationToken cancellationToken);
     Task LeaveRoomAsync(string userId, string code, CancellationToken cancellationToken);
     Task SetConnectedAsync(string userId, string? connectionId, bool connected, CancellationToken cancellationToken);
     Task<RoomPublicDto> ChessMoveAsync(string userId, string code, ChessMoveRequest request, CancellationToken cancellationToken);

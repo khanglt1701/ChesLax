@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Navigate, Route, createBrowserRouter, createRoutesFromElements } from 'react-router-dom';
 import { AppLayout } from '@/components/layout/AppLayout';
 import { CaroPage } from '@/games/caro/CaroPage';
 import { ChessPage } from '@/games/chess/ChessPage';
@@ -28,45 +28,41 @@ import { AdminUsersPage } from '@/pages/admin/AdminUsersPage';
 import { SettingsPage } from '@/pages/SettingsPage';
 import { StatsPage } from '@/pages/StatsPage';
 
-export function AppRouter() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<AppLayout />}>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/games" element={<GamesPage />} />
-          <Route path="/games/chess" element={<ChessPage />} />
-          <Route path="/games/o-an-quan" element={<OAnQuanPage />} />
-          <Route path="/games/caro" element={<CaroPage />} />
-          <Route path="/games/co-tuong" element={<CoTuongPage />} />
-          <Route path="/games/co-ganh" element={<CoGanhPage />} />
-          <Route path="/games/imposter" element={<ImposterPage />} />
-          <Route path="/games/werewolf" element={<WerewolfPage />} />
-          <Route path="/huong-dan" element={<GuidePage />} />
-          <Route path="/thong-ke" element={<StatsPage />} />
-          <Route path="/profile" element={<ProfilePage />} />
-          <Route path="/profile/:username" element={<ProfilePage />} />
-          <Route path="/settings" element={<SettingsPage />} />
-          <Route path="/admin" element={<AdminLayout />}>
-            <Route index element={<AdminOverviewPage />} />
-            <Route path="users" element={<AdminUsersPage />} />
-            <Route path="users/:userId" element={<AdminUserDetailPage />} />
-            <Route path="matches" element={<AdminMatchesPage />} />
-            <Route path="rooms" element={<AdminRoomsPage />} />
-          </Route>
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="/leaderboard" element={<LeaderboardPage />} />
-          <Route path="/online" element={<OnlineLobbyPage />} />
-          <Route path="/games/:gameId/online" element={<ModeSelectPage />} />
-          <Route path="/games/:gameId/casual" element={<OnlineLobbyPage />} />
-          <Route path="/games/:gameId/ranked" element={<RankedQueuePage />} />
-          <Route path="/play/:gameType/:roomCode" element={<OnlineRoomPage />} />
-          <Route path="/play/:code" element={<OnlineRoomPage />} />
-          <Route path="/play" element={<Navigate to="/online" replace />} />
-          <Route path="*" element={<NotFoundPage />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
-  );
-}
+export const appRouter = createBrowserRouter(
+  createRoutesFromElements(
+    <Route element={<AppLayout />}>
+      <Route path="/" element={<HomePage />} />
+      <Route path="/games" element={<GamesPage />} />
+      <Route path="/games/chess" element={<ChessPage />} />
+      <Route path="/games/o-an-quan" element={<OAnQuanPage />} />
+      <Route path="/games/caro" element={<CaroPage />} />
+      <Route path="/games/co-tuong" element={<CoTuongPage />} />
+      <Route path="/games/co-ganh" element={<CoGanhPage />} />
+      <Route path="/games/imposter" element={<ImposterPage />} />
+      <Route path="/games/werewolf" element={<WerewolfPage />} />
+      <Route path="/huong-dan" element={<GuidePage />} />
+      <Route path="/thong-ke" element={<StatsPage />} />
+      <Route path="/profile" element={<ProfilePage />} />
+      <Route path="/profile/:username" element={<ProfilePage />} />
+      <Route path="/settings" element={<SettingsPage />} />
+      <Route path="/admin" element={<AdminLayout />}>
+        <Route index element={<AdminOverviewPage />} />
+        <Route path="users" element={<AdminUsersPage />} />
+        <Route path="users/:userId" element={<AdminUserDetailPage />} />
+        <Route path="matches" element={<AdminMatchesPage />} />
+        <Route path="rooms" element={<AdminRoomsPage />} />
+      </Route>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+      <Route path="/leaderboard" element={<LeaderboardPage />} />
+      <Route path="/online" element={<OnlineLobbyPage />} />
+      <Route path="/games/:gameId/online" element={<ModeSelectPage />} />
+      <Route path="/games/:gameId/casual" element={<OnlineLobbyPage />} />
+      <Route path="/games/:gameId/ranked" element={<RankedQueuePage />} />
+      <Route path="/play/:gameType/:roomCode" element={<OnlineRoomPage />} />
+      <Route path="/play/:code" element={<OnlineRoomPage />} />
+      <Route path="/play" element={<Navigate to="/online" replace />} />
+      <Route path="*" element={<NotFoundPage />} />
+    </Route>,
+  ),
+);

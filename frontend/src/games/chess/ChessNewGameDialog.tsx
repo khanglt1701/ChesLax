@@ -40,7 +40,7 @@ function ChessNewGameDialogBody({
         role="dialog"
         aria-modal="true"
         aria-labelledby="chess-new-game-title"
-        className="cheslax-dialog w-full max-w-md rounded-2xl bg-paper p-6 shadow-xl dark:bg-[#2a241e]"
+        className="glass-dialog w-full max-w-md rounded-2xl p-6"
       >
         <h2 id="chess-new-game-title" className="font-display text-2xl text-ink dark:text-paper">
           Bắt đầu ván mới?

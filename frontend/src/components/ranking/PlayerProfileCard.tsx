@@ -14,7 +14,7 @@ export function PlayerProfileCard() {
     ratings['co-ganh'].gamesPlayed;
 
   return (
-    <section className="rounded-[2rem] bg-white p-6 ring-1 ring-stone-200 dark:bg-stone-900 dark:ring-stone-700">
+    <section className="glass-panel rounded-[2rem] p-6">
       <div className="flex items-start justify-between gap-4">
         <div className="flex items-center gap-3">
           <PlayerAvatar avatarId={player.avatarId} name={player.name} size="lg" />

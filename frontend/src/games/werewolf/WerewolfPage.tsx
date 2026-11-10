@@ -172,7 +172,7 @@ export function WerewolfPage({ random }: { random?: () => number } = {}) {
       ) : null}
 
       {session.phase === 'done' ? (
-        <section className="werewolf-rise space-y-4 rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-stone-200 dark:bg-stone-900 dark:ring-stone-700">
+        <section className="glass-panel werewolf-rise space-y-4 rounded-[2rem] p-5">
           <h2 className="font-display text-3xl">Tất cả đã nhận vai trò</h2>
           <p className="text-sm leading-6 text-stone-600 dark:text-stone-300">
             Mọi người đã bốc xong. Đặt thiết bị xuống và bắt đầu chơi theo luật Ma Sói của nhóm bạn.
@@ -236,7 +236,7 @@ function Setup({
   const neutrals = ROLE_CATALOG.filter((role) => role.team === 'neutral');
 
   return (
-    <section className="space-y-5 rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-stone-200 dark:bg-stone-900 dark:ring-stone-700">
+    <section className="glass-panel space-y-5 rounded-[2rem] p-5">
       <h2 className="font-display text-2xl">Thiết lập ván chơi</h2>
 
       <label className="block text-sm font-medium">
@@ -350,7 +350,7 @@ function RoleSetupRow({
 
   return (
     <li
-      className={`relative flex items-center gap-3 rounded-2xl bg-stone-50 px-3 py-2.5 dark:bg-stone-800/70 ${
+      className={`glass-soft relative flex items-center gap-3 rounded-2xl px-3 py-2.5 ${
         held ? 'z-30' : 'z-0 hover:z-20'
       }`}
     >

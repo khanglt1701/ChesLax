@@ -263,6 +263,17 @@ export function CaroPage() {
         title={resultLabel(state)}
         message={versusAi ? `Đối thủ ${persona.name} · mức ${caroLevelLabel(settings.level)}` : 'Ván hai người trên cùng thiết bị.'}
         change={ratingChange}
+        winnerLabel={state.winner === 'x' ? 'X' : state.winner === 'o' ? 'O' : null}
+        isDraw={state.winner === 'draw'}
+        viewerResult={
+          versusAi && state.winner
+            ? state.winner === 'draw'
+              ? 'draw'
+              : state.winner === settings.playerMark
+                ? 'win'
+                : 'loss'
+            : null
+        }
         unratedNote={versusAi ? undefined : 'Ván hai người trên cùng thiết bị không tính điểm xếp hạng.'}
         onPlayAgain={() => resetGame()}
         onClose={() => setResultOpen(false)}

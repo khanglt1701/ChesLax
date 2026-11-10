@@ -49,7 +49,7 @@ export function GamesPage() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t('games.search')}
-            className="w-full rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm outline-none ring-brand focus:ring-2 dark:border-stone-600 dark:bg-stone-900"
+            className="w-full rounded-xl border border-white/50 bg-white/55 px-4 py-2.5 text-sm outline-none ring-brand backdrop-blur-sm focus:ring-2 dark:border-white/10 dark:bg-white/10"
           />
         </label>
       </div>
@@ -83,7 +83,7 @@ function FilterChip({
         'rounded-full px-3 py-1.5 text-sm font-medium ring-1 transition',
         active
           ? 'bg-brand text-white ring-brand'
-          : 'bg-white text-stone-600 ring-stone-300 hover:bg-stone-50 dark:bg-stone-900 dark:text-stone-300 dark:ring-stone-600',
+          : 'bg-white/55 text-stone-600 ring-white/60 backdrop-blur-sm hover:bg-white/75 dark:bg-white/10 dark:text-stone-300 dark:ring-white/15',
       )}
     >
       {children}

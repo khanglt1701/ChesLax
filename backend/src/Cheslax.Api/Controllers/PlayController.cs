@@ -42,6 +42,13 @@ public sealed class PlayController(
     public async Task<ActionResult<RoomPublicDto>> Join(string code, CancellationToken cancellationToken) =>
         Ok(await play.JoinRoomAsync(RequireUserId(), code, cancellationToken));
 
+    [HttpGet("rooms/active")]
+    public async Task<ActionResult<RoomPublicDto>> GetActive(CancellationToken cancellationToken)
+    {
+        var room = await play.GetActiveRoomAsync(RequireUserId(), cancellationToken);
+        return room is null ? NotFound() : Ok(room);
+    }
+
     [HttpGet("rooms/{code}")]
     public async Task<ActionResult<RoomPublicDto>> Get(string code, CancellationToken cancellationToken) =>
         Ok(await play.GetRoomAsync(RequireUserId(), code, cancellationToken));

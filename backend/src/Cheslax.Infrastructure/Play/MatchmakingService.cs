@@ -40,10 +40,10 @@ public sealed class MatchmakingService(
                 throw new CheslaxException("ALREADY_QUEUED", "Bạn đang trong hàng chờ.", 409);
             }
 
+            await play.ReleaseIdleBusyAsync(userId, cancellationToken);
             if (await db.ActiveMatchLocks.AnyAsync(item => item.UserId == userId, cancellationToken)
                 || await db.GameRoomSeats.AnyAsync(
-                    seat => seat.UserId == userId && seat.Room != null
-                        && (seat.Room.Status == MatchStatus.Waiting || seat.Room.Status == MatchStatus.Playing),
+                    seat => seat.UserId == userId && seat.Room != null && seat.Room.Status == MatchStatus.Playing,
                     cancellationToken))
             {
                 throw new CheslaxException("ALREADY_IN_MATCH", "Bạn đang ở trong một ván đấu.", 409);

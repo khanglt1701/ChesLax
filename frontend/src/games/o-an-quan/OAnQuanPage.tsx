@@ -211,6 +211,10 @@ export function OAnQuanPage() {
         title={resultLabel(state)}
         message={`Người chơi 1: ${scoreOf(state.captured[0])} điểm · Người chơi 2: ${scoreOf(state.captured[1])} điểm`}
         change={null}
+        winnerLabel={
+          state.winner != null && state.winner !== 'draw' ? playerName(state.winner) : null
+        }
+        isDraw={state.winner === 'draw'}
         unratedNote="Ván hai người trên cùng thiết bị không tính điểm xếp hạng. Elo ô ăn quan sẽ dùng khi có đối thủ online hoặc máy."
         onPlayAgain={resetGame}
         onClose={() => setResultOpen(false)}

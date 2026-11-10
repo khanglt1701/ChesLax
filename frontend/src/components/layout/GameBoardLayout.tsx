@@ -24,7 +24,7 @@ export function GameBoardLayout({ title, subtitle, board, sidebar, controls, gui
       </div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_280px]">
         <div className="space-y-4">
-          <div className="overflow-hidden rounded-3xl bg-white/80 p-3 shadow-sm ring-1 ring-stone-200 sm:p-5 dark:bg-stone-900/60 dark:ring-stone-700">
+          <div className="glass-panel overflow-hidden rounded-3xl p-3 sm:p-5">
             {board}
           </div>
           <div className="flex flex-wrap gap-2">{controls}</div>

@@ -331,6 +331,23 @@ export function ChessPage() {
     : versusAi
       ? 'Bạn có thể xem lại bàn cờ hoặc bắt đầu ván mới và chọn lại mức máy.'
       : 'Bạn có thể xem lại bàn cờ hoặc bắt đầu ván mới.';
+  const matchOutcome: MatchOutcome | null = timedOut
+    ? timedOut === 'w'
+      ? 'p2'
+      : 'p1'
+    : outcomeFromStatus(snapshot.status, snapshot.turn);
+  const chessWinnerLabel =
+    !matchOutcome || matchOutcome === 'draw'
+      ? null
+      : versusAi
+        ? (matchOutcome === 'p1') === (settings.playerColor === 'w')
+          ? 'Bạn'
+          : chessAiOpponentName(settings.aiLevel)
+        : matchOutcome === 'p1'
+          ? 'Trắng'
+          : 'Đen';
+  const chessViewerResult =
+    versusAi && matchOutcome ? eloResultForPlayer(settings.playerColor, matchOutcome) : null;
 
   const statusTone =
     snapshot.status === 'checkmate' || timedOut
@@ -602,10 +619,12 @@ export function ChessPage() {
       />
       <RatingChangeModal
         open={resultOpen}
-        contained
         title={resultTitle}
         message={resultMessage}
         change={versusAi ? ratingChange : null}
+        winnerLabel={chessWinnerLabel}
+        isDraw={matchOutcome === 'draw'}
+        viewerResult={chessViewerResult}
         unratedNote={versusAi ? undefined : 'Ván hai người trên cùng thiết bị không tính điểm xếp hạng.'}
         onPlayAgain={() => {
           setResultOpen(false);

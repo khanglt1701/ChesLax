@@ -27,6 +27,7 @@ import {
   otherSide,
   pieceCount,
   resultLabel,
+  sideLabel,
   tryMove,
 } from './coGanhEngine';
 
@@ -308,6 +309,11 @@ export function CoGanhPage() {
         title={resultLabel(state)}
         message={versusAi ? `Đối thủ ${persona.name} · mức ${coGanhLevelLabel(settings.level)}` : 'Ván hai người trên cùng thiết bị.'}
         change={ratingChange}
+        winnerLabel={state.winner ? sideLabel(state.winner) : null}
+        isDraw={false}
+        viewerResult={
+          versusAi && state.winner ? (state.winner === playerSide ? 'win' : 'loss') : null
+        }
         unratedNote={versusAi ? undefined : 'Ván hai người trên cùng thiết bị không tính điểm xếp hạng.'}
         onPlayAgain={() => resetGame()}
         onClose={() => setResultOpen(false)}

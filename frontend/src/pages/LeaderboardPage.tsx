@@ -83,7 +83,7 @@ export function LeaderboardPage() {
       ) : shown.length === 0 && !query.isLoading ? (
         <EmptyState title="Chưa có kỳ thủ" message="Đăng ký tài khoản và chơi ván online để xuất hiện tại đây." />
       ) : (
-        <ol className="overflow-hidden rounded-3xl bg-white ring-1 ring-stone-200 dark:bg-stone-900 dark:ring-stone-700">
+        <ol className="glass-panel overflow-hidden rounded-3xl">
           {shown.map((row) => {
             const rank = getRankByRating(row.rating);
             const isYou = current?.username === row.username;

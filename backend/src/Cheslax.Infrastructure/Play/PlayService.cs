@@ -111,6 +111,66 @@ public sealed class PlayService(
     public Task<RoomPublicDto> GetRoomAsync(string userId, string code, CancellationToken cancellationToken) =>
         ToPublic(code, userId, cancellationToken);
 
+    public async Task<RoomPublicDto?> GetActiveRoomAsync(string userId, CancellationToken cancellationToken)
+    {
+        var code = await db.GameRoomSeats
+            .AsNoTracking()
+            .Where(seat => seat.UserId == userId && seat.Room != null &&
+                           (seat.Room.Status == MatchStatus.Waiting || seat.Room.Status == MatchStatus.Playing))
+            .OrderByDescending(seat => seat.Room!.LastActivityAt)
+            .Select(seat => seat.Room!.Code)
+            .FirstOrDefaultAsync(cancellationToken);
+        return code is null ? null : await ToPublic(code, userId, cancellationToken);
+    }
+
+    public async Task ReleaseIdleBusyAsync(string userId, CancellationToken cancellationToken)
+    {
+        var now = clock.UtcNow;
+        var tickets = await db.MatchmakingTickets
+            .Where(ticket => ticket.UserId == userId && ticket.Status == MatchmakingTicketStatus.Queued)
+            .ToListAsync(cancellationToken);
+        foreach (var ticket in tickets)
+        {
+            ticket.Status = MatchmakingTicketStatus.Cancelled;
+            ticket.ResolvedAt = now;
+        }
+
+        var seats = await db.GameRoomSeats
+            .Include(seat => seat.Room)
+                .ThenInclude(room => room!.Seats)
+            .Where(seat => seat.UserId == userId && seat.Room != null && seat.Room.Status == MatchStatus.Waiting)
+            .ToListAsync(cancellationToken);
+        var roomsToNotify = new List<GameRoom>();
+        foreach (var seat in seats)
+        {
+            var room = seat.Room!;
+            db.GameRoomSeats.Remove(seat);
+            room.Seats.Remove(seat);
+            foreach (var remaining in room.Seats)
+            {
+                remaining.Ready = false;
+            }
+
+            if (room.Seats.Count == 0)
+            {
+                room.Status = MatchStatus.Abandoned;
+            }
+
+            room.LastActivityAt = now;
+            roomsToNotify.Add(room);
+        }
+
+        if (tickets.Count > 0 || seats.Count > 0)
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+
+        foreach (var room in roomsToNotify.DistinctBy(item => item.Id))
+        {
+            await notifier.RoomUpdatedAsync(room.Code, SeatIds(room), cancellationToken);
+        }
+    }
+
     public async Task LeaveRoomAsync(string userId, string code, CancellationToken cancellationToken)
     {
         var room = await LoadRoom(code, cancellationToken);
@@ -1480,11 +1540,10 @@ public sealed class PlayService(
 
     private async Task EnsureNotBusy(string userId, CancellationToken cancellationToken)
     {
+        await ReleaseIdleBusyAsync(userId, cancellationToken);
         if (await db.ActiveMatchLocks.AnyAsync(item => item.UserId == userId, cancellationToken)
-            || await db.MatchmakingTickets.AnyAsync(item => item.UserId == userId && item.Status == MatchmakingTicketStatus.Queued, cancellationToken)
             || await db.GameRoomSeats.AnyAsync(
-                seat => seat.UserId == userId && seat.Room != null &&
-                        (seat.Room.Status == MatchStatus.Waiting || seat.Room.Status == MatchStatus.Playing),
+                seat => seat.UserId == userId && seat.Room != null && seat.Room.Status == MatchStatus.Playing,
                 cancellationToken))
         {
             throw new CheslaxException("ALREADY_IN_MATCH", "Bạn đang ở trong một ván hoặc hàng chờ.", 409);

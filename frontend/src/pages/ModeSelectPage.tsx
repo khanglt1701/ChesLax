@@ -92,8 +92,8 @@ function ModeCard({
   return (
     <section
       className={cn(
-        'flex h-full flex-col rounded-3xl bg-white p-5 ring-1 dark:bg-stone-900',
-        accent === 'ranked' ? 'ring-brand/40' : 'ring-stone-200 dark:ring-stone-700',
+        'glass-panel flex h-full flex-col rounded-3xl p-5',
+        accent === 'ranked' ? 'ring-1 ring-brand/40' : '',
       )}
     >
       <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand">{subtitle}</p>

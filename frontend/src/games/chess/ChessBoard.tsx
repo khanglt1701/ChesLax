@@ -160,10 +160,11 @@ export function ChessBoard({
   );
 }
 
+/** a1 is dark; white queen (d1) sits on a light square ("queen on her color"). */
 function isDarkSquare(square: Square): boolean {
   const file = square.charCodeAt(0) - 97;
   const rank = Number(square[1]);
-  return (file + rank) % 2 === 0;
+  return (file + rank) % 2 === 1;
 }
 
 function squareLabel(cell: ChessSquare): string {

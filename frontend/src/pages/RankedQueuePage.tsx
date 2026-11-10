@@ -44,6 +44,13 @@ export function RankedQueuePage() {
         try {
           status = await onlineGameService.enqueueRanked(liveGame);
         } catch (cause) {
+          if (cause instanceof ApiError && cause.code === 'ALREADY_IN_MATCH') {
+            const resumed = await onlineGameService.resumeActiveRoom(cause);
+            if (!cancelled && resumed?.room) {
+              navigate(`/play/${resumed.room.game}/${resumed.room.code}`, { replace: true });
+              return;
+            }
+          }
           if (cause instanceof ApiError && cause.status === 409) {
             status = await onlineGameService.refreshQueue();
           } else {
@@ -128,7 +135,7 @@ export function RankedQueuePage() {
         <ConnectionStatus status={connection} />
       </div>
 
-      <section className="rounded-3xl bg-white p-6 ring-1 ring-stone-200 dark:bg-stone-900 dark:ring-stone-700">
+      <section className="glass-panel rounded-3xl p-6">
         {searchingHumans ? (
           <>
             <p className="font-display text-2xl tabular-nums">{queue?.waitedSeconds ?? 0}s</p>
