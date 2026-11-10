@@ -398,11 +398,11 @@ export function ChessPage() {
     <div
       ref={arenaRef}
       className={cn(
-        'chess-arena chess-play relative -mx-4 -my-8 space-y-2 overflow-x-hidden bg-paper px-0 py-3 text-ink sm:my-0 dark:bg-[#1c1814] dark:text-[#f3ece3]',
+        'chess-arena chess-play chess-focus-mobile relative -mx-4 -my-8 space-y-1.5 overflow-x-hidden bg-paper px-0 py-2 text-ink sm:my-0 sm:space-y-2 sm:py-3 dark:bg-[#1c1814] dark:text-[#f3ece3]',
         (fullscreen || immersive) && 'fixed inset-0 z-[80] flex flex-col overflow-auto p-0',
       )}
     >
-      <div className="flex items-center gap-1.5 px-3">
+      <div className="flex items-center gap-1.5 px-2 sm:px-3">
         {fullscreen ? (
           <span className="inline-block h-10 w-10 shrink-0" />
         ) : (
@@ -414,7 +414,7 @@ export function ChessPage() {
             ×
           </Link>
         )}
-        {clocksOn ? <span className="flex-1" /> : <h1 className="min-w-0 flex-1 font-display text-xl">Cờ vua</h1>}
+        {clocksOn ? <span className="flex-1" /> : <h1 className="min-w-0 flex-1 font-display text-xl max-lg:sr-only">Cờ vua</h1>}
         {clocksOn ? <h1 className="sr-only">Cờ vua</h1> : null}
         <Button variant="secondary" size="icon" aria-label="Cài đặt" title="Cài đặt" onClick={() => setSettingsOpen(true)}>
           <SettingsIcon />
@@ -425,12 +425,13 @@ export function ChessPage() {
           aria-label={fullscreen ? 'Thu nhỏ' : 'Toàn màn hình'}
           title={fullscreen ? 'Thu nhỏ' : 'Toàn màn hình'}
           onClick={() => void toggleFullscreen()}
+          className="max-lg:hidden"
         >
           <FullscreenIcon expanded={fullscreen} />
         </Button>
       </div>
       {clocksOn ? (
-        <div className="flex items-center justify-center gap-2 px-3">
+        <div className="flex items-center justify-center gap-2 px-2 sm:px-3">
           {clockPill(topColor, topSeat.name)}
           {clockPill(bottomColor, bottomSeat.name)}
         </div>
@@ -441,13 +442,13 @@ export function ChessPage() {
 
       <div
         className={cn(
-          'grid items-start gap-4',
+          'grid items-start gap-2 sm:gap-4',
           fullscreen ? 'lg:grid-cols-[minmax(0,1fr)_13.5rem]' : 'lg:grid-cols-[minmax(0,1fr)_14.5rem]',
         )}
       >
-        <div className="space-y-2">
+        <div className="space-y-1.5 sm:space-y-2">
           <div className={cn('chess-stage', fullscreen && 'chess-stage-expanded')}>
-            <div className="px-3">
+            <div className="hidden px-3 lg:block">
               <ChessSeat
                 name={topSeat.name}
                 avatarId={topSeat.avatarId}
@@ -471,15 +472,15 @@ export function ChessPage() {
               pieceSet={appearance.pieceSet}
               onSquareClick={handleSquareClick}
             />
-            <div className="grid grid-cols-[3.25rem_minmax(0,1fr)_3.25rem] items-center gap-1 px-3 pt-1 lg:grid-cols-1">
-              <HistoryButton
-                label="Hoàn tác"
-                disabled={!canUndo}
-                onClick={undo}
-                className="justify-self-start lg:hidden"
-              >
+            <div className="flex items-center justify-between gap-2 px-2 pt-1 lg:hidden">
+              <HistoryButton label="Hoàn tác" disabled={!canUndo} onClick={undo}>
                 <UndoIcon />
               </HistoryButton>
+              <HistoryButton label="Làm lại" disabled={!canRedo} onClick={redo}>
+                <RedoIcon />
+              </HistoryButton>
+            </div>
+            <div className="hidden px-3 pt-1 lg:block">
               <ChessSeat
                 name={bottomSeat.name}
                 avatarId={bottomSeat.avatarId}
@@ -488,17 +489,9 @@ export function ChessPage() {
                 thinking={aiThinking && versusAi && snapshot.turn === bottomColor}
                 size="md"
               />
-              <HistoryButton
-                label="Làm lại"
-                disabled={!canRedo}
-                onClick={redo}
-                className="justify-self-end lg:hidden"
-              >
-                <RedoIcon />
-              </HistoryButton>
             </div>
           </div>
-          <div className="px-3">
+          <div className="px-2 sm:px-3">
           <GameStatus
             label={statusText}
             tone={statusTone}
@@ -513,7 +506,7 @@ export function ChessPage() {
             </p>
           ) : null}
           {versusAi && canChangeAiLevel ? (
-            <div className="flex flex-wrap items-center justify-center gap-2">
+            <div className="hidden flex-wrap items-center justify-center gap-2 sm:flex">
               {AI_LEVELS.map((level) => (
                 <button
                   key={level.id}
@@ -531,7 +524,30 @@ export function ChessPage() {
               ))}
             </div>
           ) : null}
-          <div className="flex flex-wrap justify-center gap-2">
+          <details className="cheslax-panel rounded-2xl lg:hidden">
+            <summary className="cursor-pointer px-4 py-2.5 text-sm font-semibold">Tuỳ chọn ván</summary>
+            <div className="flex flex-wrap justify-center gap-2 px-3 pb-3">
+              <Button
+                variant="secondary"
+                className="px-3 py-2"
+                onClick={() => (matchStarted || history.length || versusAi ? setConfirmReset(true) : resetGame())}
+              >
+                Ván mới
+              </Button>
+              <Button variant="secondary" className="px-3 py-2" onClick={() => setFlipped((value) => !value)}>
+                Lật bàn
+              </Button>
+              {clocksOn ? (
+                <Button variant="secondary" className="px-3 py-2" onClick={() => setPaused((value) => !value)} disabled={isOver}>
+                  {paused ? 'Tiếp tục' : 'Tạm dừng'}
+                </Button>
+              ) : null}
+              <Button variant="ghost" className="px-3 py-2" onClick={() => setShowGuide((value) => !value)}>
+                {showGuide ? 'Ẩn hướng dẫn' : 'Hướng dẫn'}
+              </Button>
+            </div>
+          </details>
+          <div className="hidden flex-wrap justify-center gap-2 lg:flex">
             <Button
               variant="secondary"
               className="px-3 py-2"

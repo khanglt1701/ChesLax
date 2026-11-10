@@ -372,14 +372,26 @@ body {
   --chess-chrome-expanded: 12rem;
 }
 
+@media (max-width: 1023px) {
+  .chess-play {
+    --chess-chrome: 8.5rem;
+    --chess-chrome-expanded: 6.5rem;
+  }
+
+  .chess-play.chess-focus-mobile {
+    --chess-chrome: 7.25rem;
+  }
+}
+
 .chess-stage {
-  width: min(100%, calc(100dvh - var(--chess-chrome)));
+  width: min(100%, calc(100dvh - var(--chess-chrome) - env(safe-area-inset-bottom, 0px)));
   margin-inline: auto;
 }
 
 .chess-stage-expanded {
-  width: min(100%, calc(100dvh - var(--chess-chrome-expanded)));
+  width: min(100%, calc(100dvh - var(--chess-chrome-expanded) - env(safe-area-inset-bottom, 0px)));
 }
+
 
 .chess-board-shell {
   width: 100%;

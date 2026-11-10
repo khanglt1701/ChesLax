@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { playGameSound, soundForMove } from './gameSounds';
+import { playGameSound, soundForMove, unlockGameSounds } from './gameSounds';
 
 describe('soundForMove', () => {
   it('prefers checkmate, then capture, then move', () => {
@@ -15,22 +15,25 @@ describe('playGameSound', () => {
     vi.restoreAllMocks();
   });
 
-  it('plays a cloned audio element', () => {
+  it('plays through warmed HTMLAudio after unlock', async () => {
     const play = vi.fn(() => Promise.resolve());
-    const clone = { play } as unknown as HTMLAudioElement;
-    const base = {
+    const el = {
       preload: '',
-      cloneNode: vi.fn(() => clone),
+      muted: false,
+      currentTime: 0,
+      play,
+      pause: vi.fn(),
     } as unknown as HTMLAudioElement;
-    const AudioMock = vi.fn(() => base);
+    const AudioMock = vi.fn(() => el);
     vi.stubGlobal('Audio', AudioMock);
+    vi.stubGlobal('AudioContext', undefined);
+    vi.stubGlobal('fetch', vi.fn());
 
+    await unlockGameSounds();
     playGameSound('move');
-    playGameSound('move');
+    await vi.waitFor(() => expect(play).toHaveBeenCalled());
 
     expect(AudioMock).toHaveBeenCalledWith('/sounds/move.wav');
-    expect(AudioMock).toHaveBeenCalledTimes(1);
-    expect(base.cloneNode).toHaveBeenCalledTimes(2);
-    expect(play).toHaveBeenCalledTimes(2);
+    expect(play.mock.calls.length).toBeGreaterThanOrEqual(1);
   });
 });

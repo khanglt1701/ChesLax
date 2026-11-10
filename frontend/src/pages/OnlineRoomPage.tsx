@@ -291,10 +291,17 @@ export function OnlineRoomPage() {
   }
 
 
+  const chessFocusMobile = room.game === 'chess' && room.status === 'playing';
+
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
+    <div className={cn('space-y-5', chessFocusMobile && 'max-lg:space-y-2')}>
+      <div
+        className={cn(
+          'flex flex-wrap items-start justify-between gap-3',
+          chessFocusMobile && 'max-lg:items-center max-lg:gap-2',
+        )}
+      >
+        <div className={cn(chessFocusMobile && 'max-lg:min-w-0 max-lg:flex-1')}>
           <button
             type="button"
             onClick={requestLeave}
@@ -302,15 +309,26 @@ export function OnlineRoomPage() {
           >
             ← Sảnh online
           </button>
-          <h1 className="mt-1 font-display text-3xl">{onlineTitle(room.game)}</h1>
-          <p className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-brand">
+          <h1 className={cn('mt-1 font-display text-3xl', chessFocusMobile && 'max-lg:hidden')}>
+            {onlineTitle(room.game)}
+          </h1>
+          <p
+            className={cn(
+              'mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-brand',
+              chessFocusMobile && 'max-lg:hidden',
+            )}
+          >
             {room.mode === 'ranked' ? t('play.rankedBadge') : t('play.casualBadge')}
           </p>
-          {room.mode === 'ranked' ? null : <p className="mt-1 font-mono text-lg tracking-[0.18em]">{room.code}</p>}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <ConnectionStatus status={connection} reconnecting={reconnecting} />
           {room.mode === 'ranked' ? null : (
+            <p className={cn('mt-1 font-mono text-lg tracking-[0.18em]', chessFocusMobile && 'max-lg:hidden')}>
+              {room.code}
+            </p>
+          )}
+        </div>
+        <div className={cn('flex flex-wrap items-center gap-2', chessFocusMobile && 'max-lg:shrink-0')}>
+          <ConnectionStatus status={connection} reconnecting={reconnecting} />
+          {room.mode === 'ranked' || chessFocusMobile ? null : (
             <>
               <Button variant="secondary" onClick={() => void copy('code')}>
                 {copied === 'code' ? 'Đã chép mã' : 'Sao chép mã'}
@@ -370,7 +388,7 @@ export function OnlineRoomPage() {
         </p>
       ) : null}
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className={cn('grid gap-4 sm:grid-cols-2', chessFocusMobile && 'max-lg:hidden')}>
         {room.seats.map((seat) => (
           <SeatCard key={seat.playerId} seat={seat} you={room.you?.playerId === seat.playerId} room={room} />
         ))}
@@ -709,9 +727,16 @@ function OnlineChess({
     room.seats.length >= 2 &&
     (room.status === 'waiting' || (room.status === 'ended' && (rematchOffered || youReady)));
 
+  const focusPlaying = room.status === 'playing';
+
   return (
-    <div className="chess-play grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_14.5rem]">
-      <div className="chess-stage space-y-2.5">
+    <div
+      className={cn(
+        'chess-play chess-focus-mobile grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_14.5rem]',
+        focusPlaying && 'max-lg:-mx-4 max-lg:gap-2',
+      )}
+    >
+      <div className="chess-stage space-y-1.5 sm:space-y-2.5">
         {clocks ? (
           <ChessClockCard
             name={flipped ? seatDisplayName(whiteSeat, room, 'Trắng') : seatDisplayName(blackSeat, room, 'Đen')}
@@ -722,6 +747,7 @@ function OnlineChess({
             showGame
             showMove={false}
             compact
+            showName="lg"
           />
         ) : null}
         <div className="relative">
@@ -757,7 +783,7 @@ function OnlineChess({
             </div>
           ) : null}
         </div>
-        <div className="flex items-center justify-between gap-2 pt-1 lg:hidden">
+        <div className="flex items-center justify-between gap-2 px-1 pt-1 lg:hidden">
           <HistoryButton label="Hoàn tác" disabled={!canUndo} onClick={review.goPrev}>
             <UndoIcon />
           </HistoryButton>
@@ -775,9 +801,12 @@ function OnlineChess({
             showGame
             showMove={false}
             compact
+            showName="lg"
           />
         ) : (
-          <p className="text-center text-xs text-stone-500">Ván không giới hạn thời gian — đồng hồ không chạy.</p>
+          <p className="hidden text-center text-xs text-stone-500 lg:block">
+            Ván không giới hạn thời gian — đồng hồ không chạy.
+          </p>
         )}
         {review.reviewing ? (
           <p className="text-center text-sm text-stone-500">
@@ -789,9 +818,9 @@ function OnlineChess({
         ) : null}
       </div>
 
-      <div className="space-y-3">
+      <div className="space-y-3 max-lg:px-4">
         <details className="cheslax-panel rounded-2xl lg:hidden">
-          <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">Lịch sử nước đi</summary>
+          <summary className="cursor-pointer px-4 py-2.5 text-sm font-semibold">Lịch sử nước đi</summary>
           <div className="px-3 pb-3">
             <ChessMoveList moves={history} ply={review.ply} onPlyChange={review.setPly} framed={false} />
           </div>
