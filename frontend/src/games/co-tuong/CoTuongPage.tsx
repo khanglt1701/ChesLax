@@ -46,8 +46,9 @@ export function CoTuongPage() {
   const [showGuide, setShowGuide] = useState(true);
   const [resultOpen, setResultOpen] = useState(false);
   const [ratingChange, setRatingChange] = useState<RatingChange | null>(null);
-  const [liveCue, setLiveCue] = useState({ token: 0, captured: false, check: false });
-  const checkPulse = useMoveFeedback(liveCue.token, liveCue.captured, liveCue.check);
+  const [liveCue, setLiveCue] = useState({ token: 0, captured: false, check: false, checkmate: false });
+  const checkPulse = useMoveFeedback(liveCue.token, liveCue.captured, liveCue.check, liveCue.checkmate);
+
   const recordedRef = useRef(false);
   const matchIdRef = useRef(createMatchId());
   const recordResult = useStatsStore((store) => store.recordResult);
@@ -89,6 +90,7 @@ export function CoTuongPage() {
       token: current.token + 1,
       captured: Boolean(applied.captured),
       check: nextStatus === 'check' || nextStatus === 'checkmate',
+      checkmate: nextStatus === 'checkmate',
     }));
     setPast((current) => [...current, base]);
     setState(applied.state);

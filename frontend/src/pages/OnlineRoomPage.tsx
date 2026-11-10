@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { PieceSymbol, Square } from 'chess.js';
 import { useBlocker, useNavigate, useParams } from 'react-router-dom';
 import { ConnectionStatus } from '@/components/online/ConnectionStatus';
@@ -9,9 +9,11 @@ import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ChessBoard } from '@/games/chess/ChessBoard';
 import { ChessClockCard } from '@/games/chess/ChessClockCard';
+import { RedoIcon, UndoIcon } from '@/games/chess/ChessIcons';
 import { ChessMoveList } from '@/games/chess/ChessMoveList';
 import { PromotionDialog } from '@/games/chess/PromotionDialog';
 import { loadChessAppearance } from '@/games/chess/chessAppearance';
+
 import {
   getLegalMoves,
   getSnapshotFromFen,
@@ -23,7 +25,9 @@ import { useChessMoveReview } from '@/games/chess/useChessMoveReview';
 import { OAnQuanBoard } from '@/games/o-an-quan/OAnQuanBoard';
 import { CaroBoard } from '@/games/caro/CaroBoard';
 import type { CaroWinner } from '@/games/caro/caroEngine';
+import { playGameSound } from '@/games/gameSounds';
 import { useMoveFeedback } from '@/games/moveFeedback';
+
 import { CoTuongBoard } from '@/games/co-tuong/CoTuongBoard';
 import { legalMovesFrom, parseFen, pieceAt, resultLabel as coTuongResultLabel, sideOf } from '@/games/co-tuong/coTuongEngine';
 import type { CoTuongState } from '@/games/co-tuong/coTuong.types';
@@ -62,6 +66,7 @@ export function OnlineRoomPage() {
   const [displayFolk, setDisplayFolk] = useState<OAnQuanState | null>(null);
   const [highlight, setHighlight] = useState<{ pit: number; kind: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [rematchOffered, setRematchOffered] = useState(false);
   const ingested = useRef<string | null>(null);
   const animatedVersion = useRef(-1);
   const allowLeaveRef = useRef(false);
@@ -84,6 +89,13 @@ export function OnlineRoomPage() {
       }
     }
   }, [ingestServerChange, room]);
+
+  useEffect(() => {
+    if (room?.status === 'playing' || room?.status === 'waiting') {
+      setRematchOffered(false);
+    }
+  }, [room?.matchId, room?.status]);
+
 
   const blocker = useBlocker(({ currentLocation, nextLocation }) => {
     if (!playing || allowLeaveRef.current) return false;
@@ -175,6 +187,53 @@ export function OnlineRoomPage() {
     room?.seats.some((seat) => seat.playerId !== room.you?.playerId && !seat.isAi && !seat.connected),
   );
 
+  const youSeat = room?.seats.find((seat) => seat.playerId === room.you?.playerId);
+  const youReady = Boolean(youSeat?.ready);
+  const opponentPresent = Boolean(room && room.seats.length >= 2);
+  const awaitingReady = room?.status === 'waiting' && opponentPresent;
+  const showResult = room?.status === 'ended' && !youReady && !rematchOffered;
+  const awaitingRematch = room?.status === 'ended' && opponentPresent && youReady;
+
+  const opponentLeftAfterGame = room?.status === 'ended' && !opponentPresent;
+  const winnerSide = room?.result?.winnerSide ?? null;
+  const onlineIsDraw = winnerSide === 'draw';
+  const winnerSeat =
+    room && winnerSide && winnerSide !== 'draw'
+      ? room.seats.find((seat) => seat.side === winnerSide)
+      : undefined;
+  const onlineWinnerLabel =
+    !room || onlineIsDraw
+      ? null
+      : winnerSeat
+        ? seatDisplayName(winnerSeat, room, 'Người chiến thắng')
+        : null;
+  const onlineViewerResult =
+    room?.result?.yourChange?.result ??
+    (onlineIsDraw
+      ? 'draw'
+      : winnerSide && room?.you?.side === winnerSide
+        ? 'win'
+        : winnerSide
+          ? 'loss'
+          : null);
+  const resultSoundKey =
+    showResult && room
+      ? `${room.code}:${room.matchId ?? room.version}:${onlineViewerResult ?? 'none'}`
+      : null;
+
+  useEffect(() => {
+    if (!resultSoundKey || room?.game !== 'chess') return;
+    if (onlineViewerResult === 'win') {
+      const timer = window.setTimeout(() => playGameSound('victory'), 420);
+      return () => window.clearTimeout(timer);
+    }
+    if (onlineViewerResult === 'loss') {
+      const timer = window.setTimeout(() => playGameSound('defeat'), 420);
+      return () => window.clearTimeout(timer);
+    }
+    return undefined;
+  }, [onlineViewerResult, resultSoundKey, room?.game]);
+
   if (!room) {
     return (
       <div className="space-y-4">
@@ -190,33 +249,6 @@ export function OnlineRoomPage() {
   }
 
   const currentRoom = room;
-  const youSeat = currentRoom.seats.find((seat) => seat.playerId === currentRoom.you?.playerId);
-  const youReady = Boolean(youSeat?.ready);
-  const opponentPresent = currentRoom.seats.length >= 2;
-  const awaitingReady = currentRoom.status === 'waiting' && opponentPresent;
-  const showResult = currentRoom.status === 'ended' && !youReady;
-  const awaitingRematch = currentRoom.status === 'ended' && opponentPresent && youReady;
-  const opponentLeftAfterGame = currentRoom.status === 'ended' && !opponentPresent;
-  const winnerSide = currentRoom.result?.winnerSide ?? null;
-  const onlineIsDraw = winnerSide === 'draw';
-  const winnerSeat =
-    winnerSide && winnerSide !== 'draw'
-      ? currentRoom.seats.find((seat) => seat.side === winnerSide)
-      : undefined;
-  const onlineWinnerLabel = onlineIsDraw
-    ? null
-    : winnerSeat
-      ? seatDisplayName(winnerSeat, currentRoom, 'Người chiến thắng')
-      : null;
-  const onlineViewerResult =
-    currentRoom.result?.yourChange?.result ??
-    (onlineIsDraw
-      ? 'draw'
-      : winnerSide && currentRoom.you?.side === winnerSide
-        ? 'win'
-        : winnerSide
-          ? 'loss'
-          : null);
 
   async function leaveRoom() {
     allowLeaveRef.current = true;
@@ -251,8 +283,13 @@ export function OnlineRoomPage() {
       navigate(currentRoom.mode === 'ranked' ? `/games/${currentRoom.game}/ranked` : lobbyPath(currentRoom));
       return;
     }
+    if (currentRoom.game === 'chess') {
+      setRematchOffered(true);
+      return;
+    }
     void onlineGameService.setReady(true);
   }
+
 
   return (
     <div className="space-y-5">
@@ -298,22 +335,21 @@ export function OnlineRoomPage() {
         </p>
       ) : null}
 
-      {awaitingReady ? (
+      {awaitingReady && room.game !== 'chess' ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-brand/10 px-4 py-3 text-sm text-stone-700 dark:text-stone-200">
-          <p>
-            Đối thủ đã vào phòng. Cả hai cần bấm <strong>Sẵn sàng</strong> thì trận mới bắt đầu.
-          </p>
           <Button disabled={youReady} onClick={() => void onlineGameService.setReady(true)}>
             {youReady ? 'Đã sẵn sàng — chờ đối thủ' : 'Sẵn sàng'}
           </Button>
         </div>
       ) : null}
 
-      {awaitingRematch ? (
+
+      {awaitingRematch && room.game !== 'chess' ? (
         <p className="rounded-2xl bg-brand/10 px-4 py-3 text-sm text-stone-700 dark:text-stone-200">
           Bạn đã sẵn sàng đấu lại. Đang chờ đối thủ xác nhận.
         </p>
       ) : null}
+
 
       {opponentLeftAfterGame ? (
         <p className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:bg-amber-950/40 dark:text-amber-100">
@@ -354,8 +390,10 @@ export function OnlineRoomPage() {
           setSelected={setSelected}
           pendingPromotion={pendingPromotion}
           setPendingPromotion={setPendingPromotion}
+          rematchOffered={rematchOffered}
         />
       ) : null}
+
 
       {room.game === 'o-an-quan' && room.oAnQuan ? (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_260px]">
@@ -608,6 +646,7 @@ function OnlineChess({
   setSelected,
   pendingPromotion,
   setPendingPromotion,
+  rematchOffered,
 }: {
   room: RoomPublicState;
   snapshot: ReturnType<typeof getSnapshotFromFen>;
@@ -616,11 +655,20 @@ function OnlineChess({
   setSelected: (square: Square | null) => void;
   pendingPromotion: { from: Square; to: Square } | null;
   setPendingPromotion: (value: { from: Square; to: Square } | null) => void;
+  rematchOffered: boolean;
 }) {
   const history = room.chess?.history ?? [];
   const lastSan = history[history.length - 1] ?? '';
-  const checkPulse = useMoveFeedback(history.length, lastSan.includes('x'), snapshot.inCheck);
+  const checkPulse = useMoveFeedback(
+    history.length,
+    lastSan.includes('x'),
+    snapshot.inCheck,
+    snapshot.status === 'checkmate',
+  );
+
   const review = useChessMoveReview(history.length);
+  const canUndo = review.ply > 0;
+  const canRedo = review.reviewing;
   const viewSnapshot = review.reviewing ? replayToPly(history, review.ply) : snapshot;
   const viewLastMove = review.reviewing ? lastMoveSquares(history, review.ply) : (room.chess?.lastMove ?? null);
   const yourSide = room.you?.side === 'w' || room.you?.side === 'b' ? room.you.side : null;
@@ -631,6 +679,7 @@ function OnlineChess({
     ? viewSnapshot.board.flat().find((cell) => cell.piece?.type === 'k' && cell.piece.color === viewSnapshot.turn)?.square ??
       null
     : null;
+
 
   function handleSquareClick(square: Square) {
     if (review.reviewing) {
@@ -655,10 +704,14 @@ function OnlineChess({
   const whiteSeat = room.seats.find((seat) => seat.side === 'w');
   const blackSeat = room.seats.find((seat) => seat.side === 'b');
   const clocks = room.chess?.clocks;
+  const youReady = Boolean(room.seats.find((seat) => seat.playerId === room.you?.playerId)?.ready);
+  const showReadyOverlay =
+    room.seats.length >= 2 &&
+    (room.status === 'waiting' || (room.status === 'ended' && (rematchOffered || youReady)));
 
   return (
     <div className="chess-play grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_14.5rem]">
-      <div className="space-y-2.5">
+      <div className="chess-stage space-y-2.5">
         {clocks ? (
           <ChessClockCard
             name={flipped ? seatDisplayName(whiteSeat, room, 'Trắng') : seatDisplayName(blackSeat, room, 'Đen')}
@@ -671,27 +724,47 @@ function OnlineChess({
             compact
           />
         ) : null}
-        <ChessBoard
-          board={viewSnapshot.board}
-          flipped={flipped}
-          selected={review.reviewing ? null : selected}
-          legalTargets={legalTargets}
-          lastMove={viewLastMove}
-          checkedKing={king}
-          checkPulse={checkPulse}
-          disabled={!myTurn}
-          boardTheme={appearance.boardTheme}
-          pieceSet={appearance.pieceSet}
-          onSquareClick={handleSquareClick}
-        />
-        {review.reviewing ? (
-          <p className="text-center text-sm text-stone-500">
-            Đang xem lại ván.{' '}
-            <button type="button" className="font-medium text-brand hover:underline" onClick={review.goLast}>
-              Tiếp tục chơi
-            </button>
-          </p>
-        ) : null}
+        <div className="relative">
+          <ChessBoard
+            board={viewSnapshot.board}
+            flipped={flipped}
+            selected={review.reviewing || showReadyOverlay ? null : selected}
+            legalTargets={showReadyOverlay ? [] : legalTargets}
+            lastMove={viewLastMove}
+            checkedKing={king}
+            checkPulse={checkPulse}
+            disabled={!myTurn || showReadyOverlay}
+            boardTheme={appearance.boardTheme}
+            pieceSet={appearance.pieceSet}
+            onSquareClick={handleSquareClick}
+          />
+          {showReadyOverlay ? (
+            <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-0 py-4">
+              <div className="pointer-events-auto flex w-full flex-col items-center gap-3 bg-paper/95 px-6 py-5 text-center shadow-[0_12px_40px_rgba(28,20,12,0.28)] ring-1 ring-stone-300/80 dark:bg-[#1c1814]/95 dark:ring-[#5c5348]">
+                <p className="text-sm leading-5 text-stone-600 dark:text-[#cbbda8]">
+                  {youReady
+                    ? room.status === 'ended'
+                      ? 'Đã sẵn sàng đấu lại — chờ đối thủ'
+                      : 'Đã sẵn sàng — chờ đối thủ'
+                    : room.status === 'ended'
+                      ? 'Bấm Sẵn sàng để đấu lại'
+                      : 'Cả hai bấm Sẵn sàng để bắt đầu'}
+                </p>
+                <Button disabled={youReady} onClick={() => void onlineGameService.setReady(true)}>
+                  {youReady ? 'Đã sẵn sàng' : 'Sẵn sàng'}
+                </Button>
+              </div>
+            </div>
+          ) : null}
+        </div>
+        <div className="flex items-center justify-between gap-2 pt-1 lg:hidden">
+          <HistoryButton label="Hoàn tác" disabled={!canUndo} onClick={review.goPrev}>
+            <UndoIcon />
+          </HistoryButton>
+          <HistoryButton label="Làm lại" disabled={!canRedo} onClick={review.goNext}>
+            <RedoIcon />
+          </HistoryButton>
+        </div>
         {clocks ? (
           <ChessClockCard
             name={flipped ? seatDisplayName(blackSeat, room, 'Đen') : seatDisplayName(whiteSeat, room, 'Trắng')}
@@ -706,7 +779,16 @@ function OnlineChess({
         ) : (
           <p className="text-center text-xs text-stone-500">Ván không giới hạn thời gian — đồng hồ không chạy.</p>
         )}
+        {review.reviewing ? (
+          <p className="text-center text-sm text-stone-500">
+            Đang xem lại ván.{' '}
+            <button type="button" className="font-medium text-brand hover:underline" onClick={review.goLast}>
+              Tiếp tục chơi
+            </button>
+          </p>
+        ) : null}
       </div>
+
       <div className="space-y-3">
         <details className="cheslax-panel rounded-2xl lg:hidden">
           <summary className="cursor-pointer px-4 py-3 text-sm font-semibold">Lịch sử nước đi</summary>
@@ -714,8 +796,16 @@ function OnlineChess({
             <ChessMoveList moves={history} ply={review.ply} onPlyChange={review.setPly} framed={false} />
           </div>
         </details>
-        <div className="hidden lg:block">
+        <div className="hidden space-y-3 lg:block">
           <ChessMoveList moves={history} ply={review.ply} onPlyChange={review.setPly} />
+          <div className="flex items-center justify-center gap-2">
+            <HistoryButton label="Hoàn tác" disabled={!canUndo} onClick={review.goPrev}>
+              <UndoIcon />
+            </HistoryButton>
+            <HistoryButton label="Làm lại" disabled={!canRedo} onClick={review.goNext}>
+              <RedoIcon />
+            </HistoryButton>
+          </div>
         </div>
       </div>
       <PromotionDialog
@@ -761,7 +851,14 @@ function OnlineCoTuong({
   const yourSide = room.you?.side;
   const myTurn = room.status === 'playing' && !room.waiting && yourSide === xq.turn;
   const lastNotation = xq.history[xq.history.length - 1] ?? '';
-  const checkPulse = useMoveFeedback(xq.history.length, lastNotation.includes('x'), xq.inCheck);
+  const checkPulse = useMoveFeedback(
+    xq.history.length,
+    lastNotation.includes('x'),
+    xq.inCheck,
+    xq.status === 'checkmate',
+  );
+
+
   const legal = selected && myTurn ? legalMovesFrom(state, selected).map((move) => move.to) : [];
 
   function onSelect(square: string) {
@@ -857,6 +954,39 @@ function OnlineCoGanh({
         <ChessMoveList moves={state.history} />
       </aside>
     </div>
+  );
+}
+
+function HistoryButton({
+  label,
+  disabled,
+  onClick,
+  children,
+  className,
+}: {
+  label: string;
+  disabled: boolean;
+  onClick: () => void;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      title={label}
+      className={cn(
+        'inline-flex h-12 w-12 items-center justify-center rounded-2xl ring-1 ring-stone-300 transition',
+        'text-ink hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand',
+        'disabled:cursor-not-allowed disabled:opacity-45',
+        'dark:text-[#f3ece3] dark:ring-[#6b6156] dark:hover:bg-white/10',
+        className,
+      )}
+    >
+      {children}
+    </button>
   );
 }
 

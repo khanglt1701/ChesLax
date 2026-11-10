@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { playGameSound, soundForMove } from './gameSounds';
 
 export type MoveFeedback = 'none' | 'capture' | 'check';
 
@@ -22,7 +23,12 @@ export function vibrateFor(kind: MoveFeedback): void {
 }
 
 /** Fires once each time `token` increases. Going backward (undo, new game) stays quiet. */
-export function useMoveFeedback(token: number, captured: boolean, check: boolean): number {
+export function useMoveFeedback(
+  token: number,
+  captured: boolean,
+  check: boolean,
+  checkmate = false,
+): number {
   const seen = useRef<number | null>(null);
   const [pulse, setPulse] = useState(0);
 
@@ -35,9 +41,10 @@ export function useMoveFeedback(token: number, captured: boolean, check: boolean
     const forward = token > seen.current;
     seen.current = token;
     if (!forward) return;
+    playGameSound(soundForMove({ captured, checkmate }));
     vibrateFor(feedbackForMove({ captured, check, mobile: isMobilePlay() }));
     if (check) setPulse((value) => value + 1);
-  }, [token, captured, check]);
+  }, [token, captured, check, checkmate]);
 
   return pulse;
 }

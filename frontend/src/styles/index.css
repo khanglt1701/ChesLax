@@ -373,12 +373,12 @@ body {
 }
 
 .chess-stage {
-  width: 100%;
+  width: min(100%, calc(100dvh - var(--chess-chrome)));
   margin-inline: auto;
 }
 
 .chess-stage-expanded {
-  width: 100%;
+  width: min(100%, calc(100dvh - var(--chess-chrome-expanded)));
 }
 
 .chess-board-shell {

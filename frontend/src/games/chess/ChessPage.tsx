@@ -56,8 +56,10 @@ import {
   visibleSans,
   type ChessLine,
 } from './chessHistory';
+import { playGameSound } from '@/games/gameSounds';
 import { useMoveFeedback } from '@/games/moveFeedback';
 import { useChessMoveReview } from './useChessMoveReview';
+
 
 interface ClockMarks {
   before: ClockState;
@@ -98,8 +100,9 @@ export function ChessPage() {
   const playingRef = useRef(false);
   const aiSessionRef = useRef(new AiMoveSession());
   const [ratingChange, setRatingChange] = useState<RatingChange | null>(null);
-  const [liveCue, setLiveCue] = useState({ token: 0, captured: false, check: false });
-  const checkPulse = useMoveFeedback(liveCue.token, liveCue.captured, liveCue.check);
+  const [liveCue, setLiveCue] = useState({ token: 0, captured: false, check: false, checkmate: false });
+  const checkPulse = useMoveFeedback(liveCue.token, liveCue.captured, liveCue.check, liveCue.checkmate);
+
   const clockRef = useRef(clock);
   const playMoveRef = useRef<(from: Square, to: Square, promotion?: PieceSymbol, sourceFen?: string) => void>(
     () => undefined,
@@ -193,6 +196,7 @@ export function ChessPage() {
     ratingAppliedRef.current = false;
     matchIdRef.current = createMatchId();
     review.goLast();
+    playGameSound('ready');
   }
 
   function finalizeResult(outcome: MatchOutcome, label: string) {
@@ -200,12 +204,16 @@ export function ChessPage() {
     recordedRef.current = true;
     recordResult('chess', outcome, label);
     if (versusAi) {
+      const result = eloResultForPlayer(settings.playerColor, outcome);
+      if (result === 'win' || result === 'loss') {
+        window.setTimeout(() => playGameSound(result === 'win' ? 'victory' : 'defeat'), 420);
+      }
       const change = applyMatch({
         matchId: matchIdRef.current,
         gameId: 'chess',
         finished: true,
         rated: true,
-        result: eloResultForPlayer(settings.playerColor, outcome),
+        result,
         opponentRating: CHESS_AI_RATINGS[settings.aiLevel],
         opponentName: chessAiOpponentName(settings.aiLevel),
       });
@@ -216,6 +224,7 @@ export function ChessPage() {
     }
     setResultOpen(true);
   }
+
 
   function applySettings(next: ChessPlaySettings) {
     saveChessSettings(next);
@@ -273,6 +282,7 @@ export function ChessPage() {
         token: current.token + 1,
         captured: result.san.includes('x'),
         check: nextSnap.inCheck,
+        checkmate: nextSnap.status === 'checkmate',
       }));
       const outcome = outcomeFromStatus(nextSnap.status, nextSnap.turn);
       if (outcome) {
@@ -461,8 +471,13 @@ export function ChessPage() {
               pieceSet={appearance.pieceSet}
               onSquareClick={handleSquareClick}
             />
-            <div className="grid grid-cols-[3.25rem_minmax(0,1fr)_3.25rem] items-center gap-1 px-3 pt-1">
-              <HistoryButton label="Hoàn tác" disabled={!canUndo} onClick={undo} className="justify-self-start">
+            <div className="grid grid-cols-[3.25rem_minmax(0,1fr)_3.25rem] items-center gap-1 px-3 pt-1 lg:grid-cols-1">
+              <HistoryButton
+                label="Hoàn tác"
+                disabled={!canUndo}
+                onClick={undo}
+                className="justify-self-start lg:hidden"
+              >
                 <UndoIcon />
               </HistoryButton>
               <ChessSeat
@@ -473,7 +488,12 @@ export function ChessPage() {
                 thinking={aiThinking && versusAi && snapshot.turn === bottomColor}
                 size="md"
               />
-              <HistoryButton label="Làm lại" disabled={!canRedo} onClick={redo} className="justify-self-end">
+              <HistoryButton
+                label="Làm lại"
+                disabled={!canRedo}
+                onClick={redo}
+                className="justify-self-end lg:hidden"
+              >
                 <RedoIcon />
               </HistoryButton>
             </div>
@@ -573,6 +593,14 @@ export function ChessPage() {
               </div>
             </details>
             <ChessMoveList moves={history} ply={review.ply} onPlyChange={review.setPly} />
+            <div className="flex items-center justify-center gap-2">
+              <HistoryButton label="Hoàn tác" disabled={!canUndo} onClick={undo}>
+                <UndoIcon />
+              </HistoryButton>
+              <HistoryButton label="Làm lại" disabled={!canRedo} onClick={redo}>
+                <RedoIcon />
+              </HistoryButton>
+            </div>
           </div>
         </aside>
       </div>
