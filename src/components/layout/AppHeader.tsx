@@ -19,7 +19,7 @@ export function AppHeader() {
   const label = `${shownName(players.player1, 'Người chơi 1')} · ${shownName(players.player2, 'Người chơi 2')}`;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-paper/90 backdrop-blur dark:border-[#3d362f] dark:bg-[#221c18]/90">
+    <header className="glass-nav sticky top-0 z-40 border-b border-transparent">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3">
         <NavLink to="/" aria-label={`${t('brand.name')} — ${t('nav.home')}`} className="shrink-0">
           <Logo />
@@ -72,7 +72,7 @@ export function AppHeader() {
         </div>
       </div>
       {open ? (
-        <nav className="border-t border-stone-200 px-4 py-3 md:hidden dark:border-stone-800">
+        <nav className="border-t border-white/30 px-4 py-3 md:hidden dark:border-white/10">
           <div className="flex flex-col gap-1">
             {links.map((link) => (
               <NavLink

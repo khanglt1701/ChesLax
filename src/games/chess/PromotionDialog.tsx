@@ -37,7 +37,7 @@ export function PromotionDialog({
         contained ? 'absolute' : 'fixed',
       )}
     >
-      <div role="dialog" aria-modal="true" className="cheslax-dialog w-full max-w-sm rounded-2xl bg-paper p-6 dark:bg-[#2a241e]">
+      <div role="dialog" aria-modal="true" className="glass-dialog w-full max-w-sm rounded-2xl p-6">
         <h2 className="font-display text-2xl">Phong cấp tốt</h2>
         <p className="mt-2 text-sm text-stone-500 dark:text-[#cbbda8]">Chọn quân để thay thế tốt.</p>
         <div className="mt-4 grid grid-cols-4 gap-2">

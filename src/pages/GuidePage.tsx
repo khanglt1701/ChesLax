@@ -11,7 +11,7 @@ export function GuidePage() {
         </p>
       </div>
 
-      <section className="rounded-3xl bg-white p-6 ring-1 ring-stone-200 dark:bg-stone-900 dark:ring-stone-700">
+      <section className="glass-panel rounded-3xl p-6">
         <h2 className="font-display text-2xl">Cờ vua</h2>
         <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-stone-600 dark:text-stone-300">
           <li>Bàn 8×8, Trắng đi trước. Mỗi bên 16 quân, vị trí bắt đầu chuẩn quốc tế.</li>
@@ -30,7 +30,7 @@ export function GuidePage() {
         </Link>
       </section>
 
-      <section className="rounded-3xl bg-white p-6 ring-1 ring-stone-200 dark:bg-stone-900 dark:ring-stone-700">
+      <section className="glass-panel rounded-3xl p-6">
         <h2 className="font-display text-2xl">Ô ăn quan</h2>
         <p className="mt-3 text-sm leading-6 text-stone-600 dark:text-stone-300">
           Ô ăn quan có nhiều biến thể theo vùng miền. Cheslax dùng một bộ luật phổ thông, thống nhất và có kiểm
@@ -63,7 +63,7 @@ export function GuidePage() {
         </Link>
       </section>
 
-      <section className="rounded-3xl bg-white p-6 ring-1 ring-stone-200 dark:bg-stone-900 dark:ring-stone-700">
+      <section className="glass-panel rounded-3xl p-6">
         <h2 className="font-display text-2xl">Cờ tướng</h2>
         <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-stone-600 dark:text-stone-300">
           <li>Bàn 9×10 giao điểm. Đỏ đi trước. Sông chia bàn; mỗi bên có cung 3×3.</li>
@@ -78,7 +78,7 @@ export function GuidePage() {
         </Link>
       </section>
 
-      <section className="rounded-3xl bg-white p-6 ring-1 ring-stone-200 dark:bg-stone-900 dark:ring-stone-700">
+      <section className="glass-panel rounded-3xl p-6">
         <h2 className="font-display text-2xl">Cờ Gánh</h2>
         <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-stone-600 dark:text-stone-300">
           <li>Bàn 5×5 giao điểm, đường ngang, dọc và chéo theo sơ đồ Alquerque. Đỏ đi trước, mỗi bên 8 quân trên vành bàn.</li>
@@ -92,7 +92,7 @@ export function GuidePage() {
         </Link>
       </section>
 
-      <section className="rounded-3xl bg-white p-6 ring-1 ring-stone-200 dark:bg-stone-900 dark:ring-stone-700">
+      <section className="glass-panel rounded-3xl p-6">
         <h2 className="font-display text-2xl">Caro</h2>
         <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-6 text-stone-600 dark:text-stone-300">
           <li>Bàn 12×12. X đi trước. Mỗi lượt đặt một quân vào ô trống. Kích thước bàn không đổi giữa ván.</li>

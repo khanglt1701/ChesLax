@@ -3,7 +3,7 @@ import { Logo } from '@/components/ui/Logo';
 
 export function AppFooter() {
   return (
-    <footer className="mt-auto border-t border-stone-200 bg-white/60 dark:border-[#3d362f] dark:bg-[#221c18]/80">
+    <footer className="glass-nav relative z-10 mt-auto border-t border-transparent">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 md:flex-row md:items-center md:justify-between">
         <div>
           <Logo />

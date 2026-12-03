@@ -186,7 +186,7 @@ export function ImposterPage({ random = Math.random }: { random?: () => number }
       ) : null}
 
       {session.phase === 'play' && session.deal ? (
-        <section className="imposter-rise space-y-4 rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-stone-200 dark:bg-stone-900 dark:ring-stone-700">
+        <section className="glass-panel imposter-rise space-y-4 rounded-[2rem] p-5">
           <h2 className="font-display text-3xl">Bắt đầu cuộc chơi</h2>
           <p className="text-sm leading-6 text-stone-600 dark:text-stone-300">
             Mọi người đã xem xong. Đặt điện thoại xuống giữa bàn. Không mở lại máy cho đến khi muốn xem đáp án.
@@ -285,7 +285,7 @@ function Setup({
   onStart: () => void;
 }) {
   return (
-    <section className="space-y-4 rounded-[2rem] bg-white p-5 shadow-sm ring-1 ring-stone-200 dark:bg-stone-900 dark:ring-stone-700">
+    <section className="glass-panel space-y-4 rounded-[2rem] p-5">
       <h2 className="font-display text-2xl">Tạo ván chơi</h2>
       <div>
         <p className="text-sm font-medium">Danh sách người chơi</p>

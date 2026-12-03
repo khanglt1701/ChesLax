@@ -15,6 +15,13 @@ export const GAME_THUMBNAILS: Record<string, string> = {
   werewolf: `${THUMB_DIR}/ma-soi.png`,
 };
 
+export const SITE_THUMBNAILS = {
+  logo: `${THUMB_DIR}/logo.png`,
+  banner: `${THUMB_DIR}/banner.png`,
+  backgroundPc: `${THUMB_DIR}/background-pc.png`,
+  backgroundMobile: `${THUMB_DIR}/background-mobile.png`,
+} as const;
+
 export function GameArt({ gameId, className }: { gameId: GameInfo['id']; className?: string }) {
   const src = GAME_THUMBNAILS[gameId];
   const [failed, setFailed] = useState(false);

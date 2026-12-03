@@ -17,6 +17,35 @@
   --color-gold-dark: #8a6a3e;
 }
 
+:root {
+  --glass-blur: 12px;
+  --glass-blur-strong: 18px;
+  --glass-bg: rgba(255, 252, 247, 0.58);
+  --glass-bg-strong: rgba(255, 252, 247, 0.72);
+  --glass-bg-soft: rgba(255, 252, 247, 0.42);
+  --glass-border: rgba(255, 255, 255, 0.48);
+  --glass-border-strong: rgba(255, 255, 255, 0.62);
+  --glass-shadow: 0 10px 30px rgba(31, 27, 22, 0.08);
+  --glass-shadow-strong: 0 18px 48px rgba(31, 27, 22, 0.16);
+  --glass-text: var(--color-ink);
+  /* Keep overlays light so the art remains visible. */
+  --backdrop-overlay: rgba(246, 241, 231, 0.28);
+  --backdrop-overlay-end: rgba(246, 241, 231, 0.48);
+}
+
+.dark {
+  --glass-bg: rgba(34, 28, 24, 0.52);
+  --glass-bg-strong: rgba(34, 28, 24, 0.7);
+  --glass-bg-soft: rgba(34, 28, 24, 0.38);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-border-strong: rgba(255, 255, 255, 0.16);
+  --glass-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+  --glass-shadow-strong: 0 22px 56px rgba(0, 0, 0, 0.4);
+  --glass-text: #f3ece3;
+  --backdrop-overlay: rgba(16, 12, 10, 0.35);
+  --backdrop-overlay-end: rgba(16, 12, 10, 0.55);
+}
+
 html,
 body,
 #root {
@@ -26,17 +55,167 @@ body,
 body {
   margin: 0;
   font-family: var(--font-sans);
-  background: var(--color-paper);
+  /* Transparent so the fixed backdrop can show through. */
+  background: transparent;
   color: var(--color-ink);
 }
 
 .dark body {
-  background: #1c1814;
+  background: transparent;
   color: #f3ece3;
 }
 
 .font-display {
   font-family: var(--font-display), ui-serif, Georgia, serif;
+}
+
+/* Fixed scene behind all content — blur only the image, never the page text. */
+.site-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #d7cfc2;
+}
+
+.dark .site-backdrop {
+  background: #1c1814;
+}
+
+.site-backdrop-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.06);
+  filter: blur(8px) saturate(1.08);
+  opacity: 1;
+}
+
+.site-backdrop-overlay {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 18% 12%, rgba(15, 118, 110, 0.14), transparent 45%),
+    linear-gradient(180deg, var(--backdrop-overlay) 0%, var(--backdrop-overlay-end) 100%);
+}
+
+.site-shell {
+  position: relative;
+  z-index: 1;
+  isolation: isolate;
+  background: transparent;
+  color: var(--glass-text);
+}
+
+.glass-panel,
+.glass-card,
+.glass-dialog,
+.glass-nav,
+.cheslax-panel,
+.cheslax-dialog {
+  background: var(--glass-bg);
+  color: var(--glass-text);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.15);
+}
+
+.glass-card {
+  background: var(--glass-bg-strong);
+}
+
+.glass-dialog {
+  background: var(--glass-bg-strong);
+  border-color: var(--glass-border-strong);
+  box-shadow: var(--glass-shadow-strong);
+  -webkit-backdrop-filter: blur(var(--glass-blur-strong)) saturate(1.2);
+  backdrop-filter: blur(var(--glass-blur-strong)) saturate(1.2);
+}
+
+.glass-nav {
+  background: var(--glass-bg-soft);
+  border-color: var(--glass-border);
+  box-shadow: 0 1px 0 var(--glass-border);
+}
+
+.glass-soft {
+  background: var(--glass-bg-soft);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(10px) saturate(1.1);
+  backdrop-filter: blur(10px) saturate(1.1);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-panel,
+  .glass-card,
+  .glass-dialog,
+  .glass-nav,
+  .glass-soft,
+  .cheslax-panel,
+  .cheslax-dialog {
+    background: color-mix(in srgb, var(--color-paper) 92%, transparent);
+  }
+
+  .dark .glass-panel,
+  .dark .glass-card,
+  .dark .glass-dialog,
+  .dark .glass-nav,
+  .dark .glass-soft,
+  .dark .cheslax-panel,
+  .dark .cheslax-dialog {
+    background: color-mix(in srgb, #221c18 92%, transparent);
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --glass-bg: rgba(255, 252, 247, 0.72);
+    --glass-bg-strong: rgba(255, 252, 247, 0.82);
+    --glass-bg-soft: rgba(255, 252, 247, 0.58);
+  }
+
+  .dark {
+    --glass-bg: rgba(34, 28, 24, 0.7);
+    --glass-bg-strong: rgba(34, 28, 24, 0.82);
+    --glass-bg-soft: rgba(34, 28, 24, 0.58);
+  }
+
+  .site-backdrop-image {
+    filter: blur(6px) saturate(1.05);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-panel,
+  .glass-card,
+  .glass-dialog,
+  .glass-nav,
+  .glass-soft,
+  .cheslax-panel,
+  .cheslax-dialog {
+    background: var(--color-paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .dark .glass-panel,
+  .dark .glass-card,
+  .dark .glass-dialog,
+  .dark .glass-nav,
+  .dark .glass-soft,
+  .dark .cheslax-panel,
+  .dark .cheslax-dialog {
+    background: #221c18;
+  }
+
+  .site-backdrop-image {
+    filter: none;
+  }
 }
 
 @keyframes sow-pulse {
@@ -100,23 +279,6 @@ body {
 .dark .chess-arena:fullscreen,
 .dark .chess-arena:-webkit-full-screen {
   background: #1c1814;
-}
-
-.cheslax-panel {
-  background: rgba(255, 255, 255, 0.86);
-  color: var(--color-ink);
-  box-shadow: inset 0 0 0 1px rgb(231 229 228);
-}
-
-.dark .cheslax-panel {
-  background: #2c261f;
-  color: #f3ece3;
-  box-shadow: inset 0 0 0 1px #5c5348;
-}
-
-.dark .cheslax-dialog {
-  background: #2a241e;
-  color: #f3ece3;
 }
 
 @keyframes ai-ellipsis {
@@ -210,14 +372,26 @@ body {
   --chess-chrome-expanded: 12rem;
 }
 
+@media (max-width: 1023px) {
+  .chess-play {
+    --chess-chrome: 8.5rem;
+    --chess-chrome-expanded: 6.5rem;
+  }
+
+  .chess-play.chess-focus-mobile {
+    --chess-chrome: 7.25rem;
+  }
+}
+
 .chess-stage {
-  width: 100%;
+  width: min(100%, calc(100dvh - var(--chess-chrome) - env(safe-area-inset-bottom, 0px)));
   margin-inline: auto;
 }
 
 .chess-stage-expanded {
-  width: 100%;
+  width: min(100%, calc(100dvh - var(--chess-chrome-expanded) - env(safe-area-inset-bottom, 0px)));
 }
+
 
 .chess-board-shell {
   width: 100%;
@@ -942,6 +1116,8 @@ body {
   .coganh-piece,
   .imposter-rise,
   .werewolf-rise,
+  .result-celebrate,
+  .result-celebrate-burst,
   .werewolf-card-inner,
   .check-flash span {
     animation: none;
@@ -989,6 +1165,33 @@ body {
 
 .werewolf-rise {
   animation: werewolf-rise 0.45s ease;
+}
+
+@keyframes result-celebrate-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.result-celebrate {
+  animation: result-celebrate-in 0.45s ease;
+}
+
+.result-celebrate-burst {
+  pointer-events: none;
+  position: absolute;
+  inset: -20% -10% auto;
+  height: 55%;
+  background:
+    radial-gradient(circle at 20% 40%, rgba(251, 191, 36, 0.35), transparent 28%),
+    radial-gradient(circle at 80% 35%, rgba(15, 118, 110, 0.28), transparent 30%),
+    radial-gradient(circle at 50% 10%, rgba(194, 65, 12, 0.22), transparent 34%);
+  opacity: 0.9;
 }
 
 .werewolf-card {

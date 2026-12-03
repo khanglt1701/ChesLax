@@ -94,7 +94,7 @@ export function OnlineLobbyPage() {
       ) : null}
       {error ? <p className="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-800 ring-1 ring-rose-200">{error}</p> : null}
 
-      <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200 dark:bg-stone-900 dark:ring-stone-700">
+      <section className="glass-panel rounded-3xl p-5">
         <label className="block">
           <span className="text-sm font-medium">Biệt danh</span>
           <input
@@ -106,7 +106,7 @@ export function OnlineLobbyPage() {
         </label>
       </section>
 
-      <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200 dark:bg-stone-900 dark:ring-stone-700">
+      <section className="glass-panel rounded-3xl p-5">
         <h2 className="font-display text-2xl">Tạo phòng</h2>
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {GAMES.map((item) => (
@@ -129,7 +129,7 @@ export function OnlineLobbyPage() {
         </Button>
       </section>
 
-      <section className="rounded-3xl bg-white p-5 ring-1 ring-stone-200 dark:bg-stone-900 dark:ring-stone-700">
+      <section className="glass-panel rounded-3xl p-5">
         <h2 className="font-display text-2xl">Tham gia phòng</h2>
         <label className="mt-4 block">
           <span className="text-sm font-medium">Mã phòng</span>

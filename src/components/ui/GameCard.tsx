@@ -13,9 +13,9 @@ export function GameCard({ game }: GameCardProps) {
   const available = game.status === GAME_STATUS.available && path !== null;
 
   return (
-    <article className="flex h-full flex-col overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-stone-200 dark:bg-stone-900 dark:ring-stone-700">
-      <div className="relative h-40 overflow-hidden">
-        <GameArt gameId={game.id} />
+    <article className="glass-card group flex h-full flex-col overflow-hidden rounded-3xl">
+      <div className="relative aspect-[16/10] overflow-hidden bg-stone-100/40 dark:bg-stone-800/40">
+        <GameArt gameId={game.id} className="motion-safe:transition motion-safe:duration-300 motion-safe:group-hover:scale-[1.03]" />
         {game.status === GAME_STATUS.comingSoon ? (
           <span className="absolute right-3 top-3 rounded-full bg-stone-900/80 px-3 py-1 text-xs font-medium text-white">
             {t('games.comingSoon')}

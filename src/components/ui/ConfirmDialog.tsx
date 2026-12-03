@@ -35,7 +35,7 @@ export function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby="confirm-title"
-        className="w-full max-w-md rounded-2xl bg-paper p-6 shadow-xl dark:bg-stone-900"
+        className="glass-dialog w-full max-w-md rounded-2xl p-6"
       >
         <h2 id="confirm-title" className="font-display text-2xl text-ink dark:text-paper">
           {title}

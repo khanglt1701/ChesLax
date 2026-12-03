@@ -348,7 +348,7 @@ export function ChessPage() {
     <div
       ref={arenaRef}
       className={cn(
-        'chess-arena chess-play relative -mx-4 -my-8 space-y-2 overflow-x-hidden bg-paper px-0 py-3 text-ink sm:my-0 dark:bg-[#1c1814] dark:text-[#f3ece3]',
+        'chess-arena chess-play chess-focus-mobile relative -mx-4 -my-8 space-y-1.5 overflow-x-hidden bg-paper px-0 py-2 text-ink sm:my-0 sm:space-y-2 sm:py-3 dark:bg-[#1c1814] dark:text-[#f3ece3]',
         (fullscreen || immersive) && 'fixed inset-0 z-[80] flex flex-col overflow-auto p-0',
       )}
     >
