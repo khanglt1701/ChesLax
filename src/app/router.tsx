@@ -7,6 +7,7 @@ import { OAnQuanPage } from '@/games/o-an-quan/OAnQuanPage';
 import { CoTuongPage } from '@/games/co-tuong/CoTuongPage';
 import { ImposterPage } from '@/games/imposter/ImposterPage';
 import { CoGanhPage } from '@/games/co-ganh/CoGanhPage';
+import { WerewolfPage } from '@/games/werewolf/WerewolfPage';
 import { GamesPage } from '@/pages/GamesPage';
 import { GuidePage } from '@/pages/GuidePage';
 import { HomePage } from '@/pages/HomePage';
@@ -30,6 +31,7 @@ export function AppRouter() {
           <Route path="/games/co-tuong" element={<CoTuongPage />} />
           <Route path="/games/co-ganh" element={<CoGanhPage />} />
           <Route path="/games/imposter" element={<ImposterPage />} />
+          <Route path="/games/werewolf" element={<WerewolfPage />} />
           <Route
             path="/games/:gameId/online"
             element={

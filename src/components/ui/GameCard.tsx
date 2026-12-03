@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { GameArt } from '@/components/games/GameArt';
-import { GAME_CATEGORIES, GAME_STATUS, type GameInfo } from '@/games/catalog';
+import { GAME_CATEGORIES, GAME_STATUS, isOfflineOnlyGame, type GameInfo } from '@/games/catalog';
 import { t } from '@/i18n/t';
 import { Button } from './Button';
 
@@ -46,7 +46,7 @@ export function GameCard({ game }: GameCardProps) {
               >
                 {t('games.playNow')}
               </Link>
-              {game.id !== 'imposter' ? (
+              {!isOfflineOnlyGame(game.id) ? (
                 <Link
                   to={`/games/${game.id}/online`}
                   className="inline-flex w-full items-center justify-center rounded-xl bg-white px-4 py-2.5 text-sm font-medium text-ink ring-1 ring-stone-300 transition hover:bg-stone-50 dark:bg-stone-800 dark:text-paper dark:ring-stone-600"

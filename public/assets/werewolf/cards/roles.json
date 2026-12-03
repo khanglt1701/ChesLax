@@ -1,0 +1,112 @@
+{
+  "version": "1.0.0",
+  "game": "werewolf",
+  "note": "Subset of roles that currently have card art in this folder.",
+  "teams": {
+    "village": "Phe Dân Làng",
+    "werewolf": "Phe Ma Sói",
+    "neutral": "Phe thứ ba"
+  },
+  "roles": [
+    {
+      "id": "villager",
+      "name": "Dân Làng",
+      "nameEn": "Villager",
+      "team": "village",
+      "category": "basic",
+      "image": "/assets/werewolf/cards/dan-lang.jpg",
+      "description": "Không có kỹ năng đặc biệt. Tìm và loại bỏ Ma Sói.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "seer",
+      "name": "Tiên Tri",
+      "nameEn": "Seer",
+      "team": "village",
+      "category": "investigation",
+      "image": "/assets/werewolf/cards/tien-tri.jpg",
+      "description": "Mỗi đêm kiểm tra một người để biết người đó có thuộc phe Ma Sói hay không.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "witch",
+      "name": "Phù Thủy",
+      "nameEn": "Witch",
+      "team": "village",
+      "category": "support",
+      "image": "/assets/werewolf/cards/phu-thuy.jpg",
+      "description": "Có một bình cứu người và một bình thuốc độc. Mỗi bình chỉ sử dụng một lần.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "hunter",
+      "name": "Thợ Săn",
+      "nameEn": "Hunter",
+      "team": "village",
+      "category": "combat",
+      "image": "/assets/werewolf/cards/tho-san.jpg",
+      "description": "Khi chết có thể chọn một người để bắn chết.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "bodyguard",
+      "name": "Bảo Vệ",
+      "nameEn": "Bodyguard",
+      "team": "village",
+      "category": "support",
+      "image": "/assets/werewolf/cards/bao-ve.jpg",
+      "description": "Mỗi đêm chọn một người để bảo vệ khỏi Ma Sói.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "cupid",
+      "name": "Thần Tình Yêu",
+      "nameEn": "Cupid",
+      "team": "village",
+      "category": "special",
+      "image": "/assets/werewolf/cards/than-tinh-yeu.jpg",
+      "description": "Đêm đầu tiên ghép đôi hai người. Khi một người chết, người còn lại cũng chết theo.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "elder",
+      "name": "Già Làng",
+      "nameEn": "Elder",
+      "team": "village",
+      "category": "defense",
+      "image": "/assets/werewolf/cards/gia-lang.jpg",
+      "description": "Sống sót sau lần đầu bị Ma Sói tấn công. Nếu bị dân làng treo cổ, mất kỹ năng đặc biệt của phe Dân Làng theo luật biến thể.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "werewolf",
+      "name": "Ma Sói",
+      "nameEn": "Werewolf",
+      "team": "werewolf",
+      "category": "basic",
+      "image": "/assets/werewolf/cards/ma-soi.jpg",
+      "description": "Cùng đồng đội chọn một người để giết mỗi đêm.",
+      "difficulty": "easy"
+    },
+    {
+      "id": "jester",
+      "name": "Kẻ Phản Bội",
+      "nameEn": "Jester",
+      "team": "neutral",
+      "category": "special",
+      "image": "/assets/werewolf/cards/ke-phan-boi.jpg",
+      "description": "Cố tình khiến dân làng bỏ phiếu treo cổ mình.",
+      "difficulty": "medium"
+    },
+    {
+      "id": "suicidal",
+      "name": "Kẻ Chán Đời",
+      "nameEn": "Suicidal",
+      "team": "neutral",
+      "category": "special",
+      "image": "/assets/werewolf/cards/chan-doi.png",
+      "description": "Một người muốn kết thúc trò chơi bằng cách khiến dân làng bỏ phiếu treo cổ mình.",
+      "difficulty": "easy"
+    }
+  ]
+}

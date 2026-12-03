@@ -1,9 +1,46 @@
+import { useState } from 'react';
 import type { GameInfo } from '@/games/catalog';
+import { cn } from '@/utils/cn';
 
-export function GameArt({ gameId }: { gameId: GameInfo['id'] }) {
+const THUMB_DIR = '/assets/thumbnails';
+
+/** Game cover art from `public/assets/thumbnails`. */
+export const GAME_THUMBNAILS: Record<string, string> = {
+  chess: `${THUMB_DIR}/co-vua.png`,
+  'o-an-quan': `${THUMB_DIR}/o-an-quan.png`,
+  caro: `${THUMB_DIR}/co-caro.png`,
+  'co-tuong': `${THUMB_DIR}/co-tuong.png`,
+  'co-ganh': `${THUMB_DIR}/co-ganh.png`,
+  imposter: `${THUMB_DIR}/imposter.png`,
+  werewolf: `${THUMB_DIR}/ma-soi.png`,
+};
+
+export function GameArt({ gameId, className }: { gameId: GameInfo['id']; className?: string }) {
+  const src = GAME_THUMBNAILS[gameId];
+  const [failed, setFailed] = useState(false);
+
+  if (src && !failed) {
+    return (
+      <img
+        src={src}
+        alt=""
+        aria-hidden="true"
+        decoding="async"
+        loading="lazy"
+        draggable={false}
+        className={cn('h-full w-full object-cover', className)}
+        onError={() => setFailed(true)}
+      />
+    );
+  }
+
+  return <GameArtFallback gameId={gameId} className={className} />;
+}
+
+function GameArtFallback({ gameId, className }: { gameId: GameInfo['id']; className?: string }) {
   if (gameId === 'chess') {
     return (
-      <svg viewBox="0 0 320 180" className="h-full w-full" aria-hidden="true">
+      <svg viewBox="0 0 320 180" className={cn('h-full w-full', className)} aria-hidden="true">
         <rect width="320" height="180" className="fill-[#d7ece7] dark:fill-teal-950" />
         <rect x="86" y="28" width="148" height="124" rx="10" className="fill-[#f3e6c9]" />
         {Array.from({ length: 8 }, (_, row) =>
@@ -29,7 +66,7 @@ export function GameArt({ gameId }: { gameId: GameInfo['id'] }) {
 
   if (gameId === 'o-an-quan') {
     return (
-      <svg viewBox="0 0 320 180" className="h-full w-full" aria-hidden="true">
+      <svg viewBox="0 0 320 180" className={cn('h-full w-full', className)} aria-hidden="true">
         <rect width="320" height="180" className="fill-[#f3e0c8] dark:fill-amber-950" />
         <rect x="36" y="42" width="248" height="96" rx="48" className="fill-[#a47148]" />
         <ellipse cx="64" cy="90" rx="22" ry="34" className="fill-[#7c4a28]" />
@@ -48,7 +85,7 @@ export function GameArt({ gameId }: { gameId: GameInfo['id'] }) {
 
   if (gameId === 'co-tuong') {
     return (
-      <svg viewBox="0 0 320 180" className="h-full w-full" aria-hidden="true">
+      <svg viewBox="0 0 320 180" className={cn('h-full w-full', className)} aria-hidden="true">
         <rect width="320" height="180" className="fill-[#f3e0c0] dark:fill-amber-950" />
         <rect x="70" y="22" width="180" height="136" rx="8" className="fill-[#e7c796] dark:fill-amber-900" />
         {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => (
@@ -65,7 +102,7 @@ export function GameArt({ gameId }: { gameId: GameInfo['id'] }) {
 
   if (gameId === 'co-ganh') {
     return (
-      <svg viewBox="0 0 320 180" className="h-full w-full" aria-hidden="true">
+      <svg viewBox="0 0 320 180" className={cn('h-full w-full', className)} aria-hidden="true">
         <rect width="320" height="180" className="fill-[#e7f3ef] dark:fill-teal-950" />
         <rect x="86" y="28" width="148" height="124" rx="12" className="fill-[#f6efe3] dark:fill-stone-800" />
         {[0, 1, 2, 3].map((i) => (
@@ -86,7 +123,7 @@ export function GameArt({ gameId }: { gameId: GameInfo['id'] }) {
 
   if (gameId === 'caro') {
     return (
-      <svg viewBox="0 0 320 180" className="h-full w-full" aria-hidden="true">
+      <svg viewBox="0 0 320 180" className={cn('h-full w-full', className)} aria-hidden="true">
         <rect width="320" height="180" className="fill-[#e7eef6] dark:fill-slate-900" />
         {[0, 1, 2, 3, 4].map((i) => (
           <g key={i}>
@@ -102,7 +139,7 @@ export function GameArt({ gameId }: { gameId: GameInfo['id'] }) {
 
   if (gameId === 'imposter') {
     return (
-      <svg viewBox="0 0 320 180" className="h-full w-full" aria-hidden="true">
+      <svg viewBox="0 0 320 180" className={cn('h-full w-full', className)} aria-hidden="true">
         <rect width="320" height="180" className="fill-[#efe7f8] dark:fill-violet-950" />
         <circle cx="118" cy="92" r="28" className="fill-white dark:fill-violet-900" />
         <circle cx="168" cy="78" r="24" className="fill-[#5b3a8c]" />
@@ -112,8 +149,25 @@ export function GameArt({ gameId }: { gameId: GameInfo['id'] }) {
     );
   }
 
+  if (gameId === 'werewolf') {
+    return (
+      <svg viewBox="0 0 320 180" className={cn('h-full w-full', className)} aria-hidden="true">
+        <rect width="320" height="180" className="fill-[#1a1024] dark:fill-[#0a0612]" />
+        <circle cx="210" cy="52" r="28" className="fill-[#f5e6b8] opacity-90" />
+        <circle cx="228" cy="44" r="22" className="fill-[#1a1024] dark:fill-[#0a0612]" />
+        <path
+          d="M95 145 C110 105 130 95 160 88 C190 95 210 105 225 145 C205 132 185 128 160 128 C135 128 115 132 95 145 Z"
+          className="fill-[#05030a]"
+        />
+        <path d="M148 98 L142 78 L158 92 Z" className="fill-[#05030a]" />
+        <path d="M172 98 L178 78 L162 92 Z" className="fill-[#05030a]" />
+        <ellipse cx="160" cy="155" rx="48" ry="10" className="fill-[#c4a574] opacity-20" />
+      </svg>
+    );
+  }
+
   return (
-    <svg viewBox="0 0 320 180" className="h-full w-full" aria-hidden="true">
+    <svg viewBox="0 0 320 180" className={cn('h-full w-full', className)} aria-hidden="true">
       <rect width="320" height="180" className="fill-[#ece7f8] dark:fill-indigo-950" />
       {[0, 1, 2].map((row) =>
         [0, 1, 2].map((col) => (

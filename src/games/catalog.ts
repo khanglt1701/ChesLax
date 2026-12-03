@@ -92,6 +92,17 @@ export const GAMES: GameInfo[] = [
     status: GAME_STATUS.available,
     path: '/games/imposter',
   },
+  {
+    id: 'werewolf',
+    name: 'Ma Sói',
+    tagline: 'Chia bài ngẫu nhiên cho cả bàn',
+    description:
+      'Công cụ chia bài Ma Sói offline. Tùy chỉnh số người và vai trò, xáo bài an toàn, rồi lần lượt bốc trên cùng một thiết bị. Không cần mạng, phòng chơi hay quản trò.',
+    players: '4–18 người',
+    categories: ['party'],
+    status: GAME_STATUS.available,
+    path: '/games/werewolf',
+  },
 ];
 
 export function getAvailableGames(games: GameInfo[] = GAMES): GameInfo[] {
@@ -100,4 +111,8 @@ export function getAvailableGames(games: GameInfo[] = GAMES): GameInfo[] {
 
 export function getGameById(id: string, games: GameInfo[] = GAMES): GameInfo | undefined {
   return games.find((game) => game.id === id);
+}
+
+export function isOfflineOnlyGame(gameId: string): boolean {
+  return gameId === 'imposter' || gameId === 'werewolf';
 }

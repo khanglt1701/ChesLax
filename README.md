@@ -50,5 +50,6 @@ Direct links such as `/games/chess` and `/settings` must open without a server r
 | `cheslax_lite_oanquan_theme` | Ô ăn quan board theme |
 | `cheslax_lite_stats` | Local win/draw counts and recent results |
 | `cheslax_lite_imposter_session` | Current Kẻ giả mạo session (`sessionStorage`) |
+| `cheslax_lite_werewolf_session` | Current Werewolf card-dealing session (`sessionStorage`) |
 
 Missing or corrupt values fall back to defaults. The app still runs if storage is blocked.

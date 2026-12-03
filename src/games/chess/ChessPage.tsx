@@ -1,3 +1,4 @@
+import { playGameSound, soundForMove } from '@/games/gameSounds';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { PieceSymbol, Square } from 'chess.js';
 import { Link } from 'react-router-dom';
@@ -241,6 +242,10 @@ export function ChessPage() {
       setAiLevelLocked(true);
       if (!review.reviewing) review.goLast();
       const nextSnap = getSnapshotFromFen(result.fen);
+      playGameSound(soundForMove({
+        captured: result.san.includes('x'),
+        checkmate: nextSnap.status === 'checkmate',
+      }));
       setLiveCue((current) => ({
         token: current.token + 1,
         captured: result.san.includes('x'),

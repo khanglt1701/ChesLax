@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
+import { isOfflineOnlyGame } from '@/games/catalog';
 import { Button } from '@/components/ui/Button';
 import { isOnlineGameId, makeRoomCode, seatLabel, seatPair, type OnlineGameId } from '@/features/multiplayer/gameSync';
 import { isFirebaseConfigured } from '@/services/firebase/firebaseConfig';
@@ -29,7 +30,7 @@ export function OnlineLobbyPage() {
   const [busy, setBusy] = useState(false);
   const configured = isFirebaseConfigured();
 
-  if (gameId === 'imposter') return <Navigate to="/games/imposter" replace />;
+  if (gameId && isOfflineOnlyGame(gameId)) return <Navigate to={`/games/${gameId}`} replace />;
 
   async function create() {
     const name = nickname.trim() || DEFAULT_PLAYERS.player1;
