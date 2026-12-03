@@ -1,8 +1,9 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readStorage, storageKey, writeStorage } from './storage';
 
 describe('local storage', () => {
   afterEach(() => {
+    vi.restoreAllMocks();
     localStorage.clear();
   });
 
@@ -19,7 +20,9 @@ describe('local storage', () => {
     const key = storageKey('sample');
     writeStorage(key, { name: 'An' });
     const first = localStorage.getItem(key);
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
     writeStorage(key, { name: 'An' });
+    expect(setItem).not.toHaveBeenCalled();
     expect(localStorage.getItem(key)).toBe(first);
     writeStorage(key, { name: 'Bình' });
     expect(localStorage.getItem(key)).not.toBe(first);
@@ -27,12 +30,12 @@ describe('local storage', () => {
 
   it('keeps working when localStorage throws', () => {
     const key = storageKey('blocked');
-    const setItem = localStorage.setItem.bind(localStorage);
-    localStorage.setItem = () => {
+    const setItem = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
       throw new Error('denied');
-    };
+    });
     expect(() => writeStorage(key, 1)).not.toThrow();
-    localStorage.setItem = setItem;
+    expect(setItem).toHaveBeenCalledWith(key, '1');
+    setItem.mockRestore();
     localStorage.setItem(key, '{');
     expect(readStorage(key, 'fallback')).toBe('fallback');
   });
