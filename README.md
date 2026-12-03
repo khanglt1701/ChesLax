@@ -26,15 +26,11 @@ npm run preview
 
 ## Deploy on Vercel
 
-1. Push this branch.
-2. In Vercel, import the repository.
-3. This repository is the Vite app, so leave **Root Directory** empty. Build command: `npm run build`. Output directory: `dist`.
-4. Add the `VITE_FIREBASE_*` variables from `.env.example`. Do not add an API URL.
-5. In Firebase Authentication, enable Anonymous sign-in and add the Vercel domain to Authorized domains.
-6. Publish `database.rules.json` in the Realtime Database rules editor.
-7. Deploy. `vercel.json` rewrites unknown paths, including `/play/:game/:code`, to `index.html`.
-
-Direct links such as `/games/chess` and `/settings` must open without a server redirect.
+1. Connect this repository to a dedicated Cheslax Lite project in Vercel. Leave **Root Directory** at the repository root.
+2. Under **Settings > Environments > Production > Branch Tracking**, select `feature/cheslax-lite` so pushes to Lite deploy to its production URL.
+3. Use the build settings from `vercel.json`. Vercel installs with `npm ci`, runs `npm test && npm run build`, and publishes `dist` only after both commands succeed.
+4. If using online rooms, set the `VITE_FIREBASE_*` variables from `.env.example` in the target Vercel environment. Enable Firebase Anonymous sign-in, add the deployment domain to Authorized domains, and publish `database.rules.json` in Firebase Realtime Database.
+5. Push to `feature/cheslax-lite` and check the deployment in Vercel. Test a direct link such as `/games/chess` or `/settings` to verify the SPA rewrite.
 
 ## What is stored locally
 
