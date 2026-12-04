@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { cleanNames, dealGame, roleCounts } from './rules';
+import { WORD_PAIRS } from './words';
 
 const steady = () => 0.999;
 
@@ -11,7 +12,11 @@ describe('phát từ trên một máy', () => {
     expect(imposters).toHaveLength(1);
     expect(imposters[0]?.word).toBeNull();
     expect(civilians.every((player) => player.word === deal.civilianWord)).toBe(true);
-    expect(deal.civilianWord).toBe('Gà');
+    expect(WORD_PAIRS).toContainEqual(expect.objectContaining({
+      category: 'animals',
+      civilian: deal.civilianWord,
+      difficulty: 1,
+    }));
   });
 
   it('cho kẻ nội gián một từ khác', () => {

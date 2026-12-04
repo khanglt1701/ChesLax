@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/Button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import {
   availableSides,
   cleanNames,
@@ -20,6 +21,7 @@ export function ImposterPage({ random = Math.random }: { random?: () => number }
   const [session, setSession] = useState<OfflineSession>(() => loadSession());
   const [held, setHeld] = useState(false);
   const [hasPeeked, setHasPeeked] = useState(false);
+  const [confirmCancel, setConfirmCancel] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [, setTick] = useState(0);
 
@@ -89,6 +91,21 @@ export function ImposterPage({ random = Math.random }: { random?: () => number }
       return;
     }
     update({ index: next });
+  }
+
+  function requestCancel() {
+    if (session.index > 0 && session.deal && session.index < session.deal.players.length) {
+      setConfirmCancel(true);
+      return;
+    }
+    cancelGame();
+  }
+
+  function cancelGame() {
+    setHeld(false);
+    setHasPeeked(false);
+    update({ phase: 'setup', deal: null, index: 0, answerVisible: false, winner: null, timerEndsAt: null });
+    setConfirmCancel(false);
   }
 
   function playAgain() {
@@ -182,6 +199,9 @@ export function ImposterPage({ random = Math.random }: { random?: () => number }
           <Button className="w-full py-3 text-base" disabled={!hasPeeked} onClick={confirmSeen}>
             Tôi đã xem xong
           </Button>
+          <Button variant="ghost" className="w-full" onClick={requestCancel}>
+            Hủy ván này
+          </Button>
         </section>
       ) : null}
 
@@ -261,6 +281,16 @@ export function ImposterPage({ random = Math.random }: { random?: () => number }
       <Link to="/games" className="inline-flex text-sm text-brand">
         ← Về danh sách trò chơi
       </Link>
+
+      <ConfirmDialog
+        open={confirmCancel}
+        title="Hủy ván này?"
+        message="Một số người chơi đã xem từ của mình. Hủy ván sẽ xóa lượt chia hiện tại và không thể khôi phục."
+        confirmLabel="Hủy ván"
+        cancelLabel="Tiếp tục chơi"
+        onConfirm={cancelGame}
+        onCancel={() => setConfirmCancel(false)}
+      />
     </div>
   );
 }
